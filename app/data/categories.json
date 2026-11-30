@@ -1,0 +1,12 @@
+[
+  {
+    "slug": "testing",
+    "name": "Тестирование",
+    "position": 1
+  },
+  {
+    "slug": "design",
+    "name": "Дизайн",
+    "position": 2
+  }
+]

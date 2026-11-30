@@ -1,0 +1,45 @@
+version: '3'
+
+vars:
+  APP: app.main:app
+  PORT: '8000'
+
+tasks:
+  default:
+    desc: Список задач
+    silent: true
+    cmds:
+      - task --list
+
+  install:
+    desc: Установить зависимости
+    cmds:
+      - poetry install
+
+  fmt:
+    desc: Форматирование и автофиксы ruff
+    cmds:
+      - poetry run ruff check . --fix
+      - poetry run ruff format .
+
+  lint:
+    desc: Проверка стиля и форматирования
+    cmds:
+      - poetry run ruff check .
+      - poetry run ruff format --check .
+
+  test:
+    desc: Запустить тесты
+    cmds:
+      - poetry run pytest
+
+  check:
+    desc: Линт и тесты
+    cmds:
+      - task: lint
+      - task: test
+
+  run:
+    desc: Запустить бэк
+    cmds:
+      - poetry run uvicorn {{.APP}} --reload --port {{.PORT}}

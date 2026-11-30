@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "lessons-learned-in-software-testing",
+    "title": "Lessons Learned in Software Testing: A Context-Driven Approach",
+    "club_type": "book",
+    "categories": ["testing"],
+    "book_title": "Lessons Learned in Software Testing: A Context-Driven Approach",
+    "book_authors": "Cem Kaner, James Bach and Bret Pettichord",
+    "publication_year": 2002,
+    "description": "The ultimate resource for software testers, developers, and managers at every level of expertise, this guidebook reveals insights on how to do the job well, how to manage it, and how to steer clear of common misunderstandings in software testing.",
+    "telegram_chat_link": "https://t.me/",
+    "members_count": 0,
+    "member_names": [],
+    "created_at": "2025-01-15T10:00:00+00:00"
+  },
+  {
+    "slug": "iskusstvo-testirovaniya",
+    "title": "Искусство тестирования программ",
+    "club_type": "book",
+    "categories": ["testing"],
+    "book_title": "Искусство тестирования программ",
+    "book_authors": "Гленфорд Майерс, Кори Сандлер, и Том Баджетт",
+    "publication_year": 2020,
+    "description": "Несмотря на то что с момента выхода первого издания книги прошло уже более тридцати лет, в течение которых мир компьютерных технологий претерпел радикальные изменения, глубина и основательность изложенных в книге идей помогли ей успешно выдержать испытание временем. Обычно в книгах по тестированию программного обеспечения основное внимание уделяется конкретным методам разработки, языкам программирования или методикам тестирования, что приводит к быстрому устареванию материала. В отличие от этого книга Искусство тестирования программ, 3-е издание содержит сжатое и вместе с тем емкое и исчерпывающее описание принципов тестирования, справедливость которых доказана временем. Если вы разрабатываете критически важный проект, то книга послужит залогом его успеха. Профессиональные программисты, менеджеры ИТ-проектов и студенты компьютерных специальностей найдут в третьем издании книги обновленное описание классических принципов тестирования в наиболее проблемных областях компьютерной индустрии.",
+    "telegram_chat_link": "https://t.me/",
+    "members_count": 1,
+    "member_names": ["Victor"],
+    "created_at": "2025-01-20T10:00:00+00:00"
+  },
+  {
+    "slug": "kluchevye-processy-testirovaniya",
+    "title": "Ключевые процессы тестирования. Планирование, подготовка, проведение, совершенствование",
+    "club_type": "book",
+    "categories": ["testing"],
+    "book_title": "Ключевые процессы тестирования",
+    "book_authors": "Рекс Блэк",
+    "publication_year": 2025,
+    "description": "В этой книге Рекс Блэк, опираясь на свой богатый опыт, выделяет двенадцать процессов тестирования, являющихся ключевыми для достижения успеха. За описанием каждого из этих процессов следует отменно выстроенный пример использования процесса в различных организационных, операционных и технологических условиях. Вместо громоздких правил представлены списки контрольных вопросов - легкие, гибкие инструменты для внедрения тестирования, ориентированного на процесс, для сбора измерений и внесения последовательных изменений.\n\nВы научитесь:\n\n- наиболее эффективно и последовательно проводить тестирование;\n\n- собирать сплоченную, слаженно работающую команду;\n\n- создавать репутацию надежности за счет эффективного предоставления результатов тестирования;\n\n- нацеливать тестирование на достижение максимального удовлетворения потребностей заказчика и стоящих перед компанией целей.\n\nПоскольку тестирование требует коллективных усилий и участия сотрудников различных подразделений компании, автор серьезно изучает вопросы межличностного общения и культурные аспекты. Книга даст вам новое представление о внутренних аспектах вашей деятельности и поможет лучше организовать работу.",
+    "telegram_chat_link": "https://t.me/",
+    "members_count": 0,
+    "member_names": [],
+    "created_at": "2025-02-01T10:00:00+00:00"
+  },
+  {
+    "slug": "practitioners-guide-software-test-design",
+    "title": "A Practitioner's Guide to Software Test Design",
+    "club_type": "book",
+    "categories": ["testing"],
+    "book_title": "A Practitioner's Guide to Software Test Design",
+    "book_authors": "Lee Copeland",
+    "publication_year": 2004,
+    "description": "This text presents all the important test design techniques in a single place and in a consistent, and easy-to-digest format. It enables you to choose the best test case design, find software defects, develop optimal strategies, and more.",
+    "telegram_chat_link": "https://t.me/",
+    "members_count": 0,
+    "member_names": [],
+    "created_at": "2025-02-10T10:00:00+00:00"
+  }
+]
