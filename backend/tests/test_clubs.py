@@ -104,7 +104,9 @@ def test_create_club_with_unknown_category(empty_client: TestClient) -> None:
 
 
 def test_create_club_without_categories(empty_client: TestClient) -> None:
-    assert empty_client.post("/api/v1/clubs", json=make_club(categories=[])).status_code == 422
+    response = empty_client.post("/api/v1/clubs", json=make_club(categories=[]))
+    assert response.status_code == 201
+    assert response.json()["categories"] == []
 
 
 def test_create_club_with_invalid_year(empty_client: TestClient) -> None:
@@ -171,6 +173,16 @@ def test_update_with_unknown_category(client: TestClient) -> None:
     )
 
     assert response.status_code == 422
+
+
+def test_update_to_duplicate_book_returns_conflict(client: TestClient) -> None:
+    response = client.patch(
+        "/api/v1/clubs/iskusstvo-testirovaniya",
+        json={"book_title": "Ключевые процессы тестирования", "book_authors": "Рекс Блэк"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["existing_slug"] == "kluchevye-processy-testirovaniya"
 
 
 def test_update_unknown_club_returns_404(client: TestClient) -> None:

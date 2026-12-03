@@ -1,0 +1,130 @@
+name: book-club-qa-guru
+
+x-database-url: &database-url postgresql+psycopg://bookclub:bookclub@db:5432/bookclub
+
+x-authentik-env: &authentik-env
+  AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:-book-club-dev-authentik-secret-change-me}
+  AUTHENTIK_POSTGRESQL__HOST: authentik-db
+  AUTHENTIK_POSTGRESQL__NAME: authentik
+  AUTHENTIK_POSTGRESQL__USER: authentik
+  AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_PG_PASS:-authentik}
+  AUTHENTIK_EMAIL__HOST: mailpit
+  AUTHENTIK_EMAIL__PORT: "1025"
+  AUTHENTIK_EMAIL__USE_TLS: "false"
+  AUTHENTIK_EMAIL__USE_SSL: "false"
+  AUTHENTIK_EMAIL__FROM: book-club@example.com
+  AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:-admin@bookclub.local}
+  AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD:-admin}
+  AUTHENTIK_BOOTSTRAP_TOKEN: ${AUTHENTIK_BOOTSTRAP_TOKEN:-book-club-dev-token}
+  AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+  BOOK_CLUB_OIDC_CLIENT_SECRET: ${BOOK_CLUB_OIDC_CLIENT_SECRET:-book-club-dev-secret}
+  BOOK_CLUB_AUTH_LOGOUT_CALLBACK_URI: ${BOOK_CLUB_AUTH_LOGOUT_CALLBACK_URI:-http://localhost:8000/api/v1/auth/logout/callback}
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: book-club-qa-guru-db
+    environment:
+      POSTGRES_USER: bookclub
+      POSTGRES_PASSWORD: bookclub
+      POSTGRES_DB: bookclub
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./backend/docker/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookclub -d bookclub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  authentik-db:
+    image: postgres:16-alpine
+    container_name: book-club-qa-guru-authentik-db
+    environment:
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: ${AUTHENTIK_PG_PASS:-authentik}
+      POSTGRES_DB: authentik
+    volumes:
+      - authentik-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authentik -d authentik"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  authentik:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.7}
+    container_name: book-club-qa-guru-authentik
+    command: server
+    environment: *authentik-env
+    ports:
+      - "9000:9000"
+      - "9443:9443"
+    volumes:
+      - authentik-data:/data
+      - authentik-certs:/certs
+      - authentik-templates:/templates
+      - ./backend/docker/authentik/blueprints:/blueprints/book-club:ro
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+    shm_size: 512mb
+    restart: unless-stopped
+
+  authentik-worker:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.7}
+    container_name: book-club-qa-guru-authentik-worker
+    command: worker
+    environment: *authentik-env
+    volumes:
+      - authentik-data:/data
+      - authentik-certs:/certs
+      - authentik-templates:/templates
+      - ./backend/docker/authentik/blueprints:/blueprints/book-club:ro
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+    shm_size: 512mb
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: book-club-qa-guru-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+  app:
+    build:
+      context: ./backend
+    environment:
+      BOOK_CLUB_DATABASE_URL: *database-url
+      BOOK_CLUB_SEED_ON_STARTUP: "true"
+      BOOK_CLUB_AUTHENTIK_URL: http://localhost:9000
+      BOOK_CLUB_AUTHENTIK_INTERNAL_URL: http://authentik:9000
+      BOOK_CLUB_AUTHENTIK_CLIENT_ID: book-club-api
+      BOOK_CLUB_AUTHENTIK_CLIENT_SECRET: ${BOOK_CLUB_OIDC_CLIENT_SECRET:-book-club-dev-secret}
+      BOOK_CLUB_AUTH_REDIRECT_URI: http://localhost:8000/api/v1/auth/callback
+      BOOK_CLUB_AUTH_SUCCESS_REDIRECT: ${BOOK_CLUB_AUTH_SUCCESS_REDIRECT:-http://localhost:5173/}
+      BOOK_CLUB_AUTH_LOGOUT_REDIRECT: ${BOOK_CLUB_AUTH_LOGOUT_REDIRECT:-http://localhost:5173/}
+      BOOK_CLUB_AUTH_SECRET: ${BOOK_CLUB_AUTH_SECRET:-book-club-dev-jwt-secret-change-me}
+      BOOK_CLUB_AUTH_SESSION_SECRET: ${BOOK_CLUB_AUTH_SESSION_SECRET:-book-club-dev-session-secret-change-me}
+      BOOK_CLUB_AUTH_COOKIE_SECURE: ${BOOK_CLUB_AUTH_COOKIE_SECURE:-false}
+      BOOK_CLUB_AUTH_LOGOUT_CALLBACK_URI: ${BOOK_CLUB_AUTH_LOGOUT_CALLBACK_URI:-http://localhost:8000/api/v1/auth/logout/callback}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      authentik:
+        condition: service_started
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  postgres-data:
+  authentik-postgres-data:
+  authentik-data:
+  authentik-certs:
+  authentik-templates:

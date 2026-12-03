@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import { useToast } from '@/composables/useToast'
+
+const { message, visible, hide } = useToast()
+</script>
+
+<template>
+  <div
+    class="fav-toast"
+    :class="{ 'is-visible': visible }"
+    role="status"
+    aria-live="polite"
+    data-testid="toast"
+    @click="hide"
+  >
+    <div class="fav-toast-icon-wrap">
+      <svg
+        class="fav-toast-ico"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="8 12 11 15 16 9" />
+      </svg>
+    </div>
+    <span class="fav-toast-text" data-testid="toast-text">{{ message }}</span>
+    <button type="button" class="fav-toast-close" aria-label="Закрыть уведомление" data-testid="toast-close-button" @click.stop="hide">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <line x1="5" y1="5" x2="19" y2="19" />
+        <line x1="19" y1="5" x2="5" y2="19" />
+      </svg>
+    </button>
+  </div>
+</template>

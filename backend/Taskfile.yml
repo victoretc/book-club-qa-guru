@@ -3,6 +3,7 @@ version: '3'
 vars:
   APP: app.main:app
   PORT: '8000'
+  TEST_DATABASE_URL: postgresql+psycopg://bookclub:bookclub@localhost:5432/bookclub_test
 
 tasks:
   default:
@@ -29,8 +30,12 @@ tasks:
       - poetry run ruff format --check .
 
   test:
-    desc: Запустить тесты
+    desc: Тесты против PostgreSQL из docker-compose
+    env:
+      BOOK_CLUB_TEST_DATABASE_URL: '{{.TEST_DATABASE_URL}}'
     cmds:
+      - task: db-up
+      - task: db-test-init
       - poetry run pytest
 
   check:
@@ -39,7 +44,44 @@ tasks:
       - task: lint
       - task: test
 
-  run:
-    desc: Запустить бэк
+  db-up:
+    desc: Запустить PostgreSQL
+    dir: ..
     cmds:
+      - docker compose up -d --wait db
+
+  db-down:
+    desc: Остановить PostgreSQL
+    dir: ..
+    cmds:
+      - docker compose down
+
+  db-test-init:
+    desc: Создать тестовую БД, если её ещё нет
+    dir: ..
+    cmds:
+      - >-
+        docker compose exec -T db psql -U bookclub -d postgres -tAc
+        "SELECT 1 FROM pg_database WHERE datname='bookclub_test'" | grep -q 1
+        || docker compose exec -T db createdb -U bookclub bookclub_test
+
+  migrate:
+    desc: Применить миграции
+    cmds:
+      - poetry run alembic upgrade head
+
+  migration:
+    desc: Создать миграцию по изменениям моделей (task migration -- "название")
+    cmds:
+      - poetry run alembic revision --autogenerate -m "{{.CLI_ARGS}}"
+
+  seed:
+    desc: Заполнить базу начальными данными
+    cmds:
+      - poetry run python -m app.seed
+
+  run:
+    desc: Применить миграции и запустить бэк
+    cmds:
+      - task: migrate
       - poetry run uvicorn {{.APP}} --reload --port {{.PORT}}
