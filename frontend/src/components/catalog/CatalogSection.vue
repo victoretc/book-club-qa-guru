@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, shallowRef, watch } from 'vue'
 
 import CatalogToolbar from '@/components/catalog/CatalogToolbar.vue'
 import CategoryChips from '@/components/catalog/CategoryChips.vue'
@@ -15,6 +15,7 @@ import { useFavorites } from '@/composables/useFavorites'
 import { useViewMode } from '@/composables/useViewMode'
 import { useAuthStore } from '@/stores/auth'
 import type { Crumb } from '@/types/ui'
+import { holdCatalogHeight, releaseCatalogHeight, revealCatalogEmpty } from '@/utils/catalogScroll'
 
 const props = withDefaults(
   defineProps<{
@@ -32,6 +33,9 @@ const props = withDefaults(
 )
 
 const search = shallowRef('')
+// После выключения «Участвую» список ещё показывает старые (отфильтрованные)
+// клубы до ответа сервера — высоту сетки до этого момента не отпускаем.
+const awaitingList = shallowRef(false)
 const auth = useAuthStore()
 const { open: openAuthModal } = useAuthModal()
 const { mode, setMode } = useViewMode()
@@ -50,7 +54,7 @@ const { categories, load: loadCategories } = useCategories()
 // Фильтр серверный: пока сессии нет, участвовать негде — не шлём запрос.
 const participating = computed(() => participatingOnly.value && auth.isAuthenticated)
 
-const { clubs, total, loading, error, reload } = useClubs({
+const { clubs, total, loading, error, initialized, reload } = useClubs({
   category: () => props.activeSlug || null,
   query: () => search.value,
   participating: () => participating.value,
@@ -60,24 +64,103 @@ const visibleClubs = computed(() =>
   favoritesOnly.value ? clubs.value.filter((club) => isFavorite(club.slug)) : clubs.value,
 )
 
+// 404-картинка — только для пустого результата поиска, не для пустого
+// каталога и не на время смены фильтра.
+const showNotFound = computed(
+  () =>
+    initialized.value &&
+    !loading.value &&
+    !awaitingList.value &&
+    search.value.trim() !== '' &&
+    !favoritesOnly.value &&
+    !participating.value,
+)
+
+// Высоту сетки держим на каждое изменение запроса: список схлопнется только
+// после ответа сервера, и мерить к этому моменту будет уже нечего. Иначе
+// документ укорачивается под курсором и браузер прижимает скролл к краю.
+watch(search, () => holdCatalogHeight())
+
+// Пустой результат мог остаться выше экрана — подтягиваем картинку в кадр.
+watch(showNotFound, (shown) => {
+  if (shown) void nextTick(() => revealCatalogEmpty('catalog-empty'))
+})
+
 function onSearch(): void {
   void reload()
 }
 
-async function onToggleParticipating(): Promise<void> {
+async function onToggleParticipating(event?: Event): Promise<void> {
+  const input = event?.target as HTMLInputElement | null
+  // Нативный чекбокс переключается до обработчика — возвращаем ему состояние
+  // фильтра, пока не подтверждено, что пользователь авторизован.
+  if (!auth.isAuthenticated && input) input.checked = participating.value
   if (!auth.loaded) await auth.load()
   if (!auth.isAuthenticated) {
+    if (input) input.checked = participating.value
     openAuthModal('login')
     return
   }
+  const wasParticipating = participatingOnly.value
   toggleParticipatingOnly()
+  if (wasParticipating) awaitingList.value = true
 }
+
+watch(loading, (now, before) => {
+  if (before && !now) awaitingList.value = false
+})
 
 watch(
   () => auth.loaded && !auth.isAuthenticated,
   (loggedOut) => {
-    if (loggedOut) setParticipatingOnly(false)
+    if (!loggedOut) return
+    if (participatingOnly.value) awaitingList.value = true
+    setParticipatingOnly(false)
   },
+)
+
+// Пустое состояние показываем только по завершённой загрузке, иначе оно
+// мелькает до прихода клубов. Если оно выше экрана — подтягиваем в кадр.
+watch(
+  () =>
+    initialized.value &&
+    !loading.value &&
+    !error.value &&
+    favoritesOnly.value &&
+    visibleClubs.value.length === 0,
+  (empty) => {
+    if (empty) void nextTick(() => revealCatalogEmpty('catalog-favorites-empty'))
+  },
+)
+
+watch(
+  () =>
+    initialized.value &&
+    !loading.value &&
+    !error.value &&
+    participating.value &&
+    visibleClubs.value.length === 0,
+  (empty) => {
+    if (empty) void nextTick(() => revealCatalogEmpty('catalog-participating-empty'))
+  },
+)
+
+// Высоту сетки держим, пока активен хоть один фильтр, и отпускаем только
+// после того, как полный список вернулся с сервера. flush: 'post' — чтобы
+// снять ограничение уже после отрисовки списка, иначе браузер успевает
+// прижать скролл к промежуточной пустой сетке.
+watch(
+  () =>
+    !favoritesOnly.value &&
+    !participatingOnly.value &&
+    !awaitingList.value &&
+    !loading.value &&
+    !error.value &&
+    initialized.value,
+  (idle) => {
+    if (idle) releaseCatalogHeight()
+  },
+  { flush: 'post' },
 )
 
 onMounted(() => {
@@ -91,14 +174,19 @@ onMounted(() => {
     <div class="clubs-content">
       <BreadcrumbsNav v-if="crumbs.length" :trail="crumbs" :trailing-slash="trailingSlash" />
 
-      <CatalogToolbar v-model="search" :mode="mode" @search="onSearch" @update:mode="setMode" />
+      <CatalogToolbar
+        v-model="search"
+        :mode="mode"
+        :favorites-only="favoritesOnly"
+        @search="onSearch"
+        @update:mode="setMode"
+        @toggle-favorites="toggleFavoritesOnly"
+      />
 
       <CategoryChips
         :categories="categories"
         :active-slug="activeSlug"
-        :favorites-only="favoritesOnly"
         :participating-only="participating"
-        @toggle-favorites="toggleFavoritesOnly"
         @toggle-participating="onToggleParticipating"
       />
 
@@ -145,9 +233,7 @@ onMounted(() => {
           >
             <template v-if="favoritesOnly">
               <p class="fav-empty-title">В избранном пока пусто</p>
-              <p class="fav-empty-text">
-                Нажми на закладку в карточке клуба — он останется здесь.
-              </p>
+              <p class="fav-empty-text">Нажми на закладку в карточке клуба — он останется здесь.</p>
             </template>
             <template v-else>
               <p class="fav-empty-title">Вы пока нигде не участвуете</p>
@@ -157,8 +243,14 @@ onMounted(() => {
             </template>
           </div>
 
-          <div v-else-if="!loading" class="no-results" data-testid="catalog-empty">
-            <img src="/not-found.png" alt="Ничего не найдено" class="not-found-img">
+          <div v-else-if="showNotFound" class="no-results" data-testid="catalog-empty">
+            <img
+              src="/not-found.png"
+              alt="Ничего не найдено"
+              class="not-found-img"
+              width="996"
+              height="1068"
+            />
           </div>
 
           <ScrollTopButton v-if="!hideScrollTop" />
@@ -171,33 +263,9 @@ onMounted(() => {
             :active-slug="activeSlug"
             :count="total"
           />
-          <div v-else class="sidebar-empty" data-testid="catalog-categories-empty">Категории появятся позже</div>
-
-          <label class="fav-checkbox">
-            <input
-              type="checkbox"
-              class="fav-checkbox-input"
-              data-testid="favorites-filter-checkbox"
-              :checked="favoritesOnly"
-              @change="toggleFavoritesOnly"
-            >
-            <span class="fav-checkbox-box">
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </span>
-            <span class="fav-checkbox-label">Избранное</span>
-          </label>
+          <div v-else class="sidebar-empty" data-testid="catalog-categories-empty">
+            Категории появятся позже
+          </div>
 
           <label class="fav-checkbox fav-checkbox--participating">
             <input
@@ -206,7 +274,7 @@ onMounted(() => {
               data-testid="participating-filter-checkbox"
               :checked="participating"
               @change="onToggleParticipating"
-            >
+            />
             <span class="fav-checkbox-box">
               <svg
                 width="12"

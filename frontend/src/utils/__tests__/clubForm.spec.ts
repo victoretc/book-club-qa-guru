@@ -33,9 +33,15 @@ describe('validateClubForm', () => {
   })
 
   it('rejects a year outside 1000..2100 and non-digits', () => {
-    expect(validateClubForm({ ...validValues(), publication_year: '999' }).publication_year).toBeDefined()
-    expect(validateClubForm({ ...validValues(), publication_year: '2101' }).publication_year).toBeDefined()
-    expect(validateClubForm({ ...validValues(), publication_year: '20x8' }).publication_year).toBeDefined()
+    expect(
+      validateClubForm({ ...validValues(), publication_year: '999' }).publication_year,
+    ).toBeDefined()
+    expect(
+      validateClubForm({ ...validValues(), publication_year: '2101' }).publication_year,
+    ).toBeDefined()
+    expect(
+      validateClubForm({ ...validValues(), publication_year: '20x8' }).publication_year,
+    ).toBeDefined()
   })
 
   it('requires the telegram link', () => {
@@ -45,7 +51,9 @@ describe('validateClubForm', () => {
   })
 
   it('rejects a malformed telegram link', () => {
-    expect(validateClubForm({ ...validValues(), telegram_chat_link: 'просто текст' }).telegram_chat_link).toBeDefined()
+    expect(
+      validateClubForm({ ...validValues(), telegram_chat_link: 'просто текст' }).telegram_chat_link,
+    ).toBeDefined()
   })
 })
 
@@ -85,8 +93,8 @@ describe('toCreatePayload', () => {
   })
 
   it('normalizes the telegram link', () => {
-    expect(toCreatePayload({ ...validValues(), telegram_chat_link: 't.me/chat' }).telegram_chat_link).toBe(
-      'https://t.me/chat',
-    )
+    expect(
+      toCreatePayload({ ...validValues(), telegram_chat_link: 't.me/chat' }).telegram_chat_link,
+    ).toBe('https://t.me/chat')
   })
 })

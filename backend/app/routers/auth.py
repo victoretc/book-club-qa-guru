@@ -1,16 +1,26 @@
 import base64
 import hashlib
 import secrets
+import time
+from contextlib import suppress
+from typing import Annotated
 from urllib.parse import quote, urlencode, urlsplit
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request, Response, status
+from fastapi import APIRouter, File, HTTPException, Request, Response, UploadFile, status
 from fastapi.responses import RedirectResponse
+from sqlalchemy.exc import SQLAlchemyError
 
-from app import repository
+from app import models, repository, storage
 from app.auth import oidc
 from app.auth.dependencies import CurrentUser
 from app.auth.tokens import create_access_token
+from app.avatars import (
+    AVATAR_ALLOWED_CONTENT_TYPES,
+    AvatarTooSmallError,
+    InvalidAvatarError,
+    normalize_avatar,
+)
 from app.config import settings
 from app.db import SessionDep
 from app.schemas import User, UserUpdate
@@ -21,9 +31,49 @@ OIDC_SESSION_KEY = "oidc"
 LOGOUT_STATE_KEY = "oidc_logout_state"
 
 
+def _public_user(user: models.User) -> User:
+    payload = User.model_validate(user)
+    payload.avatar_url = storage.avatar_url(user.avatar_key)
+    return payload
+
+
 def _pkce_challenge(verifier: str) -> str:
     digest = hashlib.sha256(verifier.encode("ascii")).digest()
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+
+
+def _oidc_sessions(request: Request) -> dict[str, dict]:
+    """Все начатые OIDC-входы: state -> nonce/PKCE/время создания.
+
+    Одна сессия может держать несколько входов одновременно: регистрация
+    ждёт подтверждения email до 30 минут, и за это время пользователь может
+    открыть вторую вкладку или ещё раз нажать «Войти». Раньше state хранился
+    в одном слоте и перезаписывался, ломая ссылку из письма.
+    """
+    raw = request.session.get(OIDC_SESSION_KEY)
+    if not isinstance(raw, dict):
+        return {}
+    return {
+        state: payload
+        for state, payload in raw.items()
+        if isinstance(state, str) and isinstance(payload, dict)
+    }
+
+
+def _store_oidc_session(request: Request, state: str, payload: dict) -> None:
+    now = time.time()
+    sessions = {
+        key: value
+        for key, value in _oidc_sessions(request).items()
+        if now - float(value.get("created_at", 0)) < settings.auth_state_ttl_seconds
+    }
+    sessions[state] = {**payload, "created_at": now}
+
+    # Держим разумный лимит, чтобы сессионная cookie не росла бесконечно.
+    for key in list(sessions)[:-10]:
+        del sessions[key]
+
+    request.session[OIDC_SESSION_KEY] = sessions
 
 
 async def _authorize_url(request: Request) -> str:
@@ -31,11 +81,14 @@ async def _authorize_url(request: Request) -> str:
         state = secrets.token_urlsafe(32)
         nonce = secrets.token_urlsafe(32)
         verifier = secrets.token_urlsafe(64)
-        request.session[OIDC_SESSION_KEY] = {
-            "state": state,
-            "nonce": nonce,
-            "code_verifier": verifier,
-        }
+        _store_oidc_session(
+            request,
+            state,
+            {
+                "nonce": nonce,
+                "code_verifier": verifier,
+            },
+        )
         return await oidc.build_authorization_url(
             state=state,
             nonce=nonce,
@@ -90,12 +143,16 @@ async def callback(
             detail=f"authentik вернул ошибку: {error}",
         )
 
-    oidc_session = request.session.pop(OIDC_SESSION_KEY, None)
+    sessions = _oidc_sessions(request)
+    oidc_session = sessions.pop(state, None) if state else None
+    request.session[OIDC_SESSION_KEY] = sessions
+
     if (
         not code
         or not state
-        or not isinstance(oidc_session, dict)
-        or not secrets.compare_digest(state, str(oidc_session.get("state", "")))
+        or oidc_session is None
+        or time.time() - float(oidc_session.get("created_at", 0))
+        > settings.auth_state_ttl_seconds
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -127,7 +184,8 @@ async def callback(
     subject = str(claims["sub"])
     email = str(claims.get("email") or "")
     username = str(claims.get("preferred_username") or email or subject)[:150]
-    name = str(claims.get("name") or username)[:255]
+    # Имя пользователь задаёт сам в профиле: из логина его не подставляем.
+    name = str(claims.get("name") or "")[:255]
 
     user = repository.upsert_user(
         session,
@@ -164,13 +222,92 @@ async def callback(
 
 @router.get("/me", response_model=User, summary="Текущий пользователь")
 def me(user: CurrentUser) -> User:
-    return user
+    return _public_user(user)
 
 
 @router.patch("/me", response_model=User, summary="Обновить профиль")
 def update_me(payload: UserUpdate, user: CurrentUser, session: SessionDep) -> User:
     data = payload.model_dump(exclude_unset=True, exclude_none=True)
-    return repository.update_user(session, user, data)
+    return _public_user(repository.update_user(session, user, data))
+
+
+@router.post("/me/avatar", response_model=User, summary="Загрузить фото профиля")
+async def upload_avatar(
+    file: Annotated[UploadFile, File(description="JPG, PNG или WebP до 5 МБ")],
+    user: CurrentUser,
+    session: SessionDep,
+) -> User:
+    content_type = (file.content_type or "").lower()
+    if content_type not in AVATAR_ALLOWED_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="Поддерживаются JPG, PNG и WebP",
+        )
+
+    limit = settings.avatar_max_source_bytes
+    data = await file.read(limit + 1)
+    await file.close()
+
+    if not data:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Файл пустой",
+        )
+    if len(data) > limit:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"Файл больше {limit // (1024 * 1024)} МБ",
+        )
+
+    try:
+        normalized = normalize_avatar(data)
+    except AvatarTooSmallError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except InvalidAvatarError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    # id у авторизованного пользователя всегда есть, но типизация SQLModel — int | None.
+    assert user.id is not None
+    try:
+        new_key = storage.upload_avatar(user.id, normalized)
+    except storage.StorageError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+    old_key = user.avatar_key
+    user.avatar_key = new_key
+    session.add(user)
+    try:
+        session.commit()
+        session.refresh(user)
+    except SQLAlchemyError:
+        session.rollback()
+        with suppress(storage.StorageError):
+            storage.delete_avatar(new_key)
+        raise
+
+    # Старое фото удаляем после коммита: если S3 недоступен, новый аватар
+    # уже сохранён, а мусор в бакете не ломает профиль.
+    with suppress(storage.StorageError):
+        storage.delete_avatar(old_key)
+
+    return _public_user(user)
+
+
+@router.delete("/me/avatar", response_model=User, summary="Удалить фото профиля")
+def delete_avatar(user: CurrentUser, session: SessionDep) -> User:
+    old_key = user.avatar_key
+    user.avatar_key = None
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+
+    with suppress(storage.StorageError):
+        storage.delete_avatar(old_key)
+
+    return _public_user(user)
 
 
 async def _logout_url(request: Request) -> str:
@@ -187,6 +324,14 @@ async def _logout_url(request: Request) -> str:
 
     if not config.end_session_endpoint:
         return settings.auth_logout_redirect
+
+    # Токены, выданные до настройки публичного Host, имеют внутренний iss:
+    # end-session их не примет. Для таких сессий используем invalidation flow.
+    if oidc.id_token_issuer(id_token) != config.issuer:
+        return (
+            f"{settings.authentik_url.rstrip('/')}/if/flow/"
+            f"{settings.authentik_invalidation_flow_slug}/"
+        )
 
     # OIDC RP-Initiated Logout: state защищает callback от logout-CSRF.
     state = secrets.token_urlsafe(32)

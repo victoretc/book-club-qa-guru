@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { useAuthGate } from '@/composables/useAuthGate'
 import { useCatalogFilter } from '@/composables/useCatalogFilter'
 import { useClubFormModal } from '@/composables/useClubFormModal'
 import { useAuthStore } from '@/stores/auth'
@@ -11,13 +10,10 @@ const route = useRoute()
 const router = useRouter()
 const { favoritesOnly, toggleFavoritesOnly, requestFavoritesOnCatalog } = useCatalogFilter()
 const { open } = useClubFormModal()
-const { requireAuth } = useAuthGate()
 const auth = useAuthStore()
 
 function openForm(): void {
-  void requireAuth().then((allowed) => {
-    if (allowed) open()
-  })
+  open()
 }
 
 const visible = shallowRef(false)

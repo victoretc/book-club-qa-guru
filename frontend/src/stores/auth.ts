@@ -1,7 +1,15 @@
 import { computed, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 
-import { authLoginUrl, fetchCurrentUser, requestLogout, updateCurrentUser } from '@/api/auth'
+import {
+  authLoginUrl,
+  deleteAvatar,
+  fetchCurrentUser,
+  requestLogout,
+  updateCurrentUser,
+  uploadAvatar,
+} from '@/api/auth'
+import { invalidateAuthentikSession } from '@/api/authentik'
 import { ApiError } from '@/api/client'
 import type { User, UserUpdatePayload } from '@/types/api'
 
@@ -103,6 +111,28 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function changeAvatar(blob: Blob): Promise<User> {
+    try {
+      const updated = await uploadAvatar(blob)
+      user.value = updated
+      return updated
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 401) user.value = null
+      throw reason
+    }
+  }
+
+  async function removeAvatar(): Promise<User> {
+    try {
+      const updated = await deleteAvatar()
+      user.value = updated
+      return updated
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 401) user.value = null
+      throw reason
+    }
+  }
+
   async function logout(): Promise<void> {
     let logoutUrl: string | null = null
     try {
@@ -116,6 +146,14 @@ export const useAuthStore = defineStore('auth', () => {
     loaded.value = true
     consumeReturnTo()
 
+    // Завершаем сессию authentik через API, не уходя на его страницы:
+    // RP-initiated logout показывает экран authentik на время редиректа.
+    if (await invalidateAuthentikSession()) {
+      window.location.assign('/')
+      return
+    }
+
+    // API недоступен — остаётся стандартный end-session.
     if (logoutUrl) window.location.assign(logoutUrl)
   }
 
@@ -132,6 +170,8 @@ export const useAuthStore = defineStore('auth', () => {
     consumeReturnTo,
     startLogin,
     updateProfile,
+    changeAvatar,
+    removeAvatar,
     logout,
   }
 })

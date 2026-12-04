@@ -1,5 +1,6 @@
 const FORMS = {
   member: ['участник', 'участника', 'участников'],
+  review: ['отзыв', 'отзыва', 'отзывов'],
 } as const
 
 type PluralForms = readonly [one: string, few: string, many: string]
@@ -16,6 +17,10 @@ export function pluralRu(count: number, forms: PluralForms): string {
 
 export function membersLabel(count: number): string {
   return pluralRu(count, FORMS.member)
+}
+
+export function reviewsLabel(count: number): string {
+  return pluralRu(count, FORMS.review)
 }
 
 export function membersVerb(count: number): string {

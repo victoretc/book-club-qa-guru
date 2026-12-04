@@ -2,18 +2,14 @@
 import { onMounted } from 'vue'
 
 import { GITHUB_URL, SITE_NAME, SITE_TAGLINE, TELEGRAM_URL } from '@/constants'
-import { useAuthGate } from '@/composables/useAuthGate'
 import { useCategories } from '@/composables/useCategories'
 import { useClubFormModal } from '@/composables/useClubFormModal'
 
 const { categories, load } = useCategories()
 const { open: openClubForm } = useClubFormModal()
-const { requireAuth } = useAuthGate()
 
 function openForm(): void {
-  void requireAuth().then((allowed) => {
-    if (allowed) openClubForm()
-  })
+  openClubForm()
 }
 
 onMounted(load)
@@ -28,7 +24,12 @@ const year = new Date().getFullYear()
 
       <div class="footer-grid" :class="{ 'footer-grid--solo': categories.length === 0 }">
         <div class="footer-brand">
-          <RouterLink :to="{ path: '/' }" class="footer-logo" aria-label="Читка — на главную" data-testid="footer-brand-link">
+          <RouterLink
+            :to="{ path: '/' }"
+            class="footer-logo"
+            aria-label="Читка — на главную"
+            data-testid="footer-brand-link"
+          >
             {{ SITE_NAME }}
           </RouterLink>
           <p class="footer-tagline">{{ SITE_TAGLINE }}</p>
@@ -87,10 +88,19 @@ const year = new Date().getFullYear()
         <nav class="footer-col" aria-label="Разделы сайта">
           <span class="footer-heading">Разделы</span>
           <div class="footer-list">
-            <RouterLink :to="{ path: '/', hash: '#catalog' }" class="footer-link" data-testid="footer-catalog-link">
+            <RouterLink
+              :to="{ path: '/', hash: '#catalog' }"
+              class="footer-link"
+              data-testid="footer-catalog-link"
+            >
               Клубы
             </RouterLink>
-            <button type="button" class="footer-link" data-testid="footer-add-book-button" @click="openForm">
+            <button
+              type="button"
+              class="footer-link"
+              data-testid="footer-add-book-button"
+              @click="openForm"
+            >
               Добавить книгу
             </button>
           </div>

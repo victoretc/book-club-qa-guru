@@ -4,6 +4,9 @@ x-database-url: &database-url postgresql+psycopg://bookclub:bookclub@db:5432/boo
 
 x-authentik-env: &authentik-env
   AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:-book-club-dev-authentik-secret-change-me}
+  # Внешний адрес, по которому браузер открывает authentik. Без него ссылки
+  # в письмах строятся от Host прокси (changeOrigin → localhost:9000).
+  AUTHENTIK_WEB__BASE_URL: ${AUTHENTIK_WEB__BASE_URL:-http://localhost:9000}
   AUTHENTIK_POSTGRESQL__HOST: authentik-db
   AUTHENTIK_POSTGRESQL__NAME: authentik
   AUTHENTIK_POSTGRESQL__USER: authentik
@@ -65,7 +68,7 @@ services:
     volumes:
       - authentik-data:/data
       - authentik-certs:/certs
-      - authentik-templates:/templates
+      - ./backend/docker/authentik/templates:/templates:ro
       - ./backend/docker/authentik/blueprints:/blueprints/book-club:ro
     depends_on:
       authentik-db:
@@ -81,7 +84,7 @@ services:
     volumes:
       - authentik-data:/data
       - authentik-certs:/certs
-      - authentik-templates:/templates
+      - ./backend/docker/authentik/templates:/templates:ro
       - ./backend/docker/authentik/blueprints:/blueprints/book-club:ro
     depends_on:
       authentik-db:
@@ -95,6 +98,50 @@ services:
     ports:
       - "8025:8025"
       - "1025:1025"
+
+  # S3-совместимое хранилище для фото профиля. RustFS выбран вместо MinIO:
+  # MinIO больше не публикует готовые Docker-образы community-версии.
+  # Порты 9100/9101, потому что 9000 занят authentik.
+  # Консоль: http://localhost:9101
+  rustfs-permissions:
+    image: alpine:3.22
+    container_name: book-club-qa-guru-rustfs-permissions
+    command: sh -c "chown -R 10001:10001 /data /logs"
+    volumes:
+      - rustfs-data:/data
+      - rustfs-logs:/logs
+    restart: "no"
+
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    container_name: book-club-qa-guru-rustfs
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-bookclub}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-bookclub-secret}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    volumes:
+      - rustfs-data:/data
+      - rustfs-logs:/logs
+    depends_on:
+      rustfs-permissions:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://127.0.0.1:9000/health && curl -fsS http://127.0.0.1:9001/rustfs/console/health",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
 
   app:
     build:
@@ -113,6 +160,12 @@ services:
       BOOK_CLUB_AUTH_SESSION_SECRET: ${BOOK_CLUB_AUTH_SESSION_SECRET:-book-club-dev-session-secret-change-me}
       BOOK_CLUB_AUTH_COOKIE_SECURE: ${BOOK_CLUB_AUTH_COOKIE_SECURE:-false}
       BOOK_CLUB_AUTH_LOGOUT_CALLBACK_URI: ${BOOK_CLUB_AUTH_LOGOUT_CALLBACK_URI:-http://localhost:8000/api/v1/auth/logout/callback}
+      # Внутри docker-сети RustFS доступен по имени сервиса.
+      BOOK_CLUB_S3_ENDPOINT_URL: http://rustfs:9000
+      BOOK_CLUB_S3_PUBLIC_URL: ${BOOK_CLUB_S3_PUBLIC_URL:-http://localhost:9100}
+      BOOK_CLUB_S3_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-bookclub}
+      BOOK_CLUB_S3_SECRET_KEY: ${RUSTFS_SECRET_KEY:-bookclub-secret}
+      BOOK_CLUB_S3_BUCKET: ${BOOK_CLUB_S3_BUCKET:-book-club-media}
     ports:
       - "8000:8000"
     depends_on:
@@ -120,6 +173,8 @@ services:
         condition: service_healthy
       authentik:
         condition: service_started
+      rustfs:
+        condition: service_healthy
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
 volumes:
@@ -127,4 +182,5 @@ volumes:
   authentik-postgres-data:
   authentik-data:
   authentik-certs:
-  authentik-templates:
+  rustfs-data:
+  rustfs-logs:

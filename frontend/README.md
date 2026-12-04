@@ -55,7 +55,8 @@ pnpm lint
 
 ## Авторизация
 
-- `/login` — вход через authentik: по паролю или по ссылке на почту.
+- Отдельной страницы входа нет: модалка открывается с любой страницы, а прямые
+  ссылки `/login` и `/register` ведут на главную.
 - Сессия хранится в HttpOnly-cookie, поэтому `VITE_API_BASE_URL` должен
   указывать на `localhost`, а не `127.0.0.1`: иначе SameSite-cookie не уйдёт
   на API. В dev это `http://localhost:8000/api/v1` (см. `.env.development`).

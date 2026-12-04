@@ -2,7 +2,7 @@
 import AuthModal from '@/components/auth/AuthModal.vue'
 import ClubFormModal from '@/components/form/ClubFormModal.vue'
 import BottomNav from '@/components/site/BottomNav.vue'
-import PrivacyNote from '@/components/site/PrivacyNote.vue'
+// import PrivacyNote from '@/components/site/PrivacyNote.vue'
 import SiteFooter from '@/components/site/SiteFooter.vue'
 import SiteHeader from '@/components/site/SiteHeader.vue'
 import SplashScreen from '@/components/site/SplashScreen.vue'
@@ -21,7 +21,7 @@ defineProps<{ landing?: boolean; auth?: boolean }>()
     <SiteFooter />
   </div>
   <BottomNav />
-  <PrivacyNote />
+  <!-- <PrivacyNote /> -->
   <ToastNotification />
   <ClubFormModal />
   <AuthModal />

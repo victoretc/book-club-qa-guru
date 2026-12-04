@@ -25,8 +25,28 @@ function accept(): void {
 
 <template>
   <div v-if="!hidden" class="privacy-note" role="note" data-testid="privacy-note">
-    <p class="privacy-note-text">Мы не собираем ваши данные</p>
-    <button type="button" class="base-btn base-btn--brand-outline privacy-note-ok" data-testid="privacy-ok-button" @click="accept">
+    <div class="privacy-note-head">
+      <span class="privacy-note-icon" aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </span>
+      <div class="privacy-note-copy">
+        <p class="privacy-note-title">Мы не собираем ваши данные</p>
+        <p class="privacy-note-text">Ваш выбор хранится только в этом браузере.</p>
+      </div>
+    </div>
+    <button type="button" class="privacy-note-ok" data-testid="privacy-ok-button" @click="accept">
       Ок
     </button>
   </div>

@@ -1,0 +1,31 @@
+{% extends "email/base.html" %}
+{% comment %}
+Письмо для регистрации по email (flow: book-club-email-registration).
+Ссылка сначала попадает в /flows/-/cancel/: он удаляет план flow, оставшийся
+в сессии браузера, и только потом редиректит на flow с flow_token.
+Без этого authentik подмешивает pending_user из старой сессии и отвечает
+«Flow token for non-matching user» → «Request has been denied. Unknown error».
+origin должен совпадать с AUTHENTIK_WEB__BASE_URL.
+{% endcomment %}
+
+{% block content %}
+  <h1>Подтвердите почту</h1>
+  <p>Здравствуйте! Остался один шаг: подтвердите адрес, чтобы создать аккаунт в Читке.</p>
+  {% with origin="http://localhost:9000" %}
+    <p>
+      <a class="btn" href="{{ origin }}/flows/-/cancel/?next={{ url|cut:origin|urlencode }}" rel="noopener noreferrer" target="_blank">
+        Подтвердить почту
+      </a>
+    </p>
+  {% endwith %}
+  <p class="muted">Ссылка действует 30 минут. Если вы не регистрировались в Читке, просто проигнорируйте письмо.</p>
+{% endblock %}
+
+{% block sub_content %}
+  {% with origin="http://localhost:9000" %}
+    <p class="muted">
+      Если кнопка не работает, скопируйте и вставьте эту ссылку в браузер:<br>
+      {{ origin }}/flows/-/cancel/?next={{ url|cut:origin|urlencode }}
+    </p>
+  {% endwith %}
+{% endblock %}

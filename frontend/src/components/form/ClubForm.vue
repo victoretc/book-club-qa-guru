@@ -14,7 +14,7 @@ import {
   type ClubFormField,
 } from '@/utils/clubForm'
 
-const emit = defineEmits<{ success: [slug: string]; cancel: [] }>()
+const emit = defineEmits<{ success: [slug: string] }>()
 
 const values = reactive(createEmptyClubForm())
 const errors = shallowRef<ClubFormErrors>({})
@@ -81,10 +81,6 @@ async function onSubmit(): Promise<void> {
 
 <template>
   <form class="club-form" novalidate data-testid="add-book-form" @submit.prevent="onSubmit">
-    <p class="club-form-lead">
-      Расскажите о книге и клубе — карточка сразу появится в каталоге.
-    </p>
-
     <div v-if="serverError" class="form-banner" role="alert" data-testid="form-server-error">
       <p class="form-banner-text">{{ serverError }}</p>
       <RouterLink
@@ -121,7 +117,7 @@ async function onSubmit(): Promise<void> {
           :aria-describedby="describedBy('book_title')"
           @input="clearError('book_title')"
           @blur="validateField('book_title')"
-        >
+        />
       </FormField>
 
       <div class="club-form-row">
@@ -148,7 +144,7 @@ async function onSubmit(): Promise<void> {
             :aria-describedby="describedBy('book_authors')"
             @input="clearError('book_authors')"
             @blur="validateField('book_authors')"
-          >
+          />
         </FormField>
 
         <FormField
@@ -174,7 +170,7 @@ async function onSubmit(): Promise<void> {
             :aria-describedby="describedBy('publication_year')"
             @input="clearError('publication_year')"
             @blur="validateField('publication_year')"
-          >
+          />
         </FormField>
       </div>
 
@@ -225,7 +221,7 @@ async function onSubmit(): Promise<void> {
           :aria-describedby="describedBy('telegram_chat_link')"
           @input="clearError('telegram_chat_link')"
           @blur="validateField('telegram_chat_link')"
-        >
+        />
       </FormField>
     </div>
 
@@ -237,9 +233,9 @@ async function onSubmit(): Promise<void> {
         :disabled="submitting"
         :aria-busy="submitting ? 'true' : 'false'"
       >
+        <span v-if="submitting" class="submit-spinner" aria-hidden="true"></span>
         {{ submitting ? 'Добавляем…' : 'Добавить книгу' }}
       </button>
-      <button type="button" class="cancel-btn" data-testid="cancel-book-button" @click="emit('cancel')">Отмена</button>
     </div>
   </form>
 </template>
@@ -248,16 +244,12 @@ async function onSubmit(): Promise<void> {
 .club-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 20px 24px 24px;
+  gap: 20px;
+  padding: 12px 32px 32px;
 }
 
-.club-form-lead {
-  margin: -4px 0 0;
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
+.club-form :deep(.field) {
+  gap: 8px;
 }
 
 .form-banner {
@@ -265,23 +257,22 @@ async function onSubmit(): Promise<void> {
   flex-direction: column;
   gap: 6px;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--color-error-soft);
-  border: 1px solid rgba(224, 83, 83, 0.28);
 }
 
 .form-banner-text {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
   color: #b23a3a;
 }
 
 .form-banner-link {
   align-self: flex-start;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   color: #b23a3a;
   text-decoration: underline;
@@ -290,13 +281,13 @@ async function onSubmit(): Promise<void> {
 .club-form-body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .club-form-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 160px;
-  gap: 16px;
+  gap: 20px;
 }
 
 @media (max-width: 520px) {
@@ -305,60 +296,68 @@ async function onSubmit(): Promise<void> {
   }
 }
 
+/* Поля — тот же язык, что у формы входа: серая поверхность без рамки,
+   тёмное фокус-кольцо, белая заливка в фокусе и при ошибке. */
 .form-input,
 .form-textarea {
   width: 100%;
-  border: 1px solid rgba(26, 28, 43, 0.24);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.4;
-  transition-property: border-color, box-shadow;
+  transition-property: background-color, box-shadow;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
 
 .form-input {
-  height: 48px;
-  padding: 0 14px;
+  height: 52px;
+  padding: 0 16px;
 }
 
 .form-textarea {
-  min-height: 120px;
-  padding: 12px 14px;
+  min-height: 150px;
+  padding: 14px 16px;
   resize: vertical;
 }
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-  color: var(--color-text-secondary);
+  color: #6e6e78;
   opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .form-input:hover,
-  .form-textarea:hover {
-    border-color: rgba(26, 28, 43, 0.38);
+  .form-input:hover:not(:focus),
+  .form-textarea:hover:not(:focus) {
+    background: #ececef;
   }
 }
 
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 4px var(--color-brand-ring);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1.5px var(--color-ink);
 }
 
 .form-input[aria-invalid='true'],
 .form-textarea[aria-invalid='true'] {
-  border-color: var(--color-error);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1.5px var(--color-error);
 }
 
 .form-input[aria-invalid='true']:focus,
 .form-textarea[aria-invalid='true']:focus {
-  box-shadow: 0 0 0 4px rgba(224, 83, 83, 0.18);
+  box-shadow: 0 0 0 1.5px var(--color-error);
+}
+
+.form-input[aria-invalid='true']:hover:not(:focus),
+.form-textarea[aria-invalid='true']:hover:not(:focus) {
+  background: var(--color-surface);
 }
 
 .club-form-actions {
@@ -366,37 +365,55 @@ async function onSubmit(): Promise<void> {
   bottom: 0;
   z-index: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin: 2px -24px -24px;
-  padding: 16px 24px;
+  margin: 0 -32px -32px;
+  padding: 12px 32px 32px;
   background: var(--color-surface);
-  border-top: 1px solid var(--color-stroke-subtle);
 }
 
 .submit-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 48px;
-  padding: 0 22px;
+  gap: 8px;
+  width: min(100%, 320px);
+  height: 52px;
+  padding: 0 24px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   background: #ffe266;
   color: #191919;
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  line-height: 24px;
+  letter-spacing: -0.02em;
   cursor: pointer;
   transition-property: transform, filter, opacity;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
 
+.submit-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(25, 25, 25, 0.2);
+  border-top-color: var(--color-ink);
+  border-radius: 50%;
+  animation: submit-spin 700ms linear infinite;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .submit-btn:hover:not(:disabled) {
     filter: brightness(0.96);
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submit-btn:hover:not(:disabled) {
+    transform: none;
   }
 }
 
@@ -411,47 +428,26 @@ async function onSubmit(): Promise<void> {
   opacity: 0.65;
 }
 
-.cancel-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 48px;
-  padding: 0 16px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition-property: background-color, color;
-  transition-duration: 150ms;
-  transition-timing-function: ease-out;
+@keyframes submit-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .cancel-btn:hover {
-    background-color: rgba(25, 25, 25, 0.06);
-    color: var(--color-text);
+@media (prefers-reduced-motion: reduce) {
+  .submit-spinner {
+    animation: none;
   }
 }
 
 @media (max-width: 600px) {
   .club-form {
-    padding: 16px 16px 20px;
+    padding: 12px 20px 24px;
   }
 
   .club-form-actions {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    margin: 0 -16px -20px;
-    padding: 14px 16px;
-  }
-
-  .submit-btn,
-  .cancel-btn {
-    width: 100%;
+    padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+    margin: 0 -20px -24px;
   }
 }
 </style>

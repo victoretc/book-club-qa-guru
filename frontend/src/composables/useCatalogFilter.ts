@@ -1,5 +1,7 @@
 import { readonly, shallowRef } from 'vue'
 
+import { holdCatalogHeight } from '@/utils/catalogScroll'
+
 const FAV_FLAG = 'book_club_fav_open'
 
 const favoritesOnly = shallowRef(false)
@@ -7,6 +9,7 @@ const participatingOnly = shallowRef(false)
 
 export function useCatalogFilter() {
   function toggleFavoritesOnly(): void {
+    if (!favoritesOnly.value) holdCatalogHeight()
     favoritesOnly.value = !favoritesOnly.value
   }
 
@@ -15,6 +18,7 @@ export function useCatalogFilter() {
   }
 
   function toggleParticipatingOnly(): void {
+    if (!participatingOnly.value) holdCatalogHeight()
     participatingOnly.value = !participatingOnly.value
   }
 

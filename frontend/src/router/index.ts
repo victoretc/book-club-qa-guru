@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { useAuthModal } from '@/composables/useAuthModal'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
@@ -29,8 +30,7 @@ const router = createRouter({
     },
     {
       path: '/login',
-      name: 'login',
-      component: () => import('@/views/LoginView.vue'),
+      redirect: { name: 'home' },
     },
     {
       path: '/profile',
@@ -40,7 +40,7 @@ const router = createRouter({
     },
     {
       path: '/register',
-      redirect: { name: 'login', query: { mode: 'register' } },
+      redirect: { name: 'home' },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -67,15 +67,12 @@ router.beforeEach(async (to) => {
     if (!auth.loaded) await auth.load()
     if (!auth.isAuthenticated) {
       auth.rememberReturnTo(to.fullPath)
-      return { name: 'login' }
+      useAuthModal().open('login')
+      return { name: 'home' }
     }
   }
 
-  if (to.name !== 'login') return true
-
-  if (!auth.loaded || !auth.isAuthenticated) return true
-
-  return auth.consumeReturnTo()?.path ?? { name: 'home' }
+  return true
 })
 
 export default router

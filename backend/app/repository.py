@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app import models, schemas
+from app import models, schemas, storage
 from app.data import load_categories, load_clubs
 from app.text import normalize, search_key, slugify
 
@@ -366,6 +366,122 @@ def delete_club(session: Session, slug: str) -> None:
     club = _get_model(session, slug)
     club.categories.clear()
     session.delete(club)
+    session.commit()
+
+
+def _to_review_schema(
+    review: models.Review,
+    reviewer_avatar_key: str | None = None,
+) -> schemas.Review:
+    return schemas.Review(
+        id=review.id,
+        club_id=review.club_id,
+        user_id=review.user_id,
+        reviewer_name=review.reviewer_name,
+        reviewer_avatar_url=storage.avatar_url(reviewer_avatar_key),
+        rating=review.rating,
+        read_pages=review.read_pages,
+        text=review.text,
+        created_at=_as_utc(review.created_at),
+        updated_at=_as_utc(review.updated_at) if review.updated_at else None,
+    )
+
+
+def list_reviews(session: Session, slug: str) -> list[schemas.Review]:
+    club = _get_model(session, slug)
+    rows = session.execute(
+        select(models.Review, models.User.avatar_key)
+        .join(models.User, models.User.id == models.Review.user_id)
+        .where(models.Review.club_id == club.id)
+        .order_by(models.Review.created_at.desc(), models.Review.id.desc())
+    )
+    return [_to_review_schema(review, avatar_key) for review, avatar_key in rows]
+
+
+def _get_review_for_author(
+    session: Session,
+    club: models.Club,
+    review_id: int,
+    user: models.User,
+) -> models.Review:
+    review = session.get(models.Review, review_id)
+    if review is None or review.club_id != club.id or review.user_id != user.id:
+        raise ReviewNotFoundError
+    return review
+
+
+def create_review(
+    session: Session,
+    slug: str,
+    user: models.User,
+    payload: schemas.ReviewCreate,
+) -> schemas.Review:
+    club = _get_model(session, slug)
+    membership = session.get(models.ClubMember, (club.id, user.id))
+    if membership is None:
+        raise NotClubMemberError(slug)
+
+    existing = session.scalar(
+        select(models.Review).where(
+            models.Review.club_id == club.id,
+            models.Review.user_id == user.id,
+        )
+    )
+    if existing is not None:
+        raise DuplicateReviewError
+
+    review = models.Review(
+        club_id=club.id,
+        user_id=user.id,
+        reviewer_name=_display_name(user),
+        rating=payload.rating,
+        read_pages=payload.read_pages,
+        text=payload.text,
+        created_at=datetime.now(UTC),
+    )
+    session.add(review)
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise DuplicateReviewError from None
+
+    session.refresh(review)
+    return _to_review_schema(review, user.avatar_key)
+
+
+def update_review(
+    session: Session,
+    slug: str,
+    review_id: int,
+    user: models.User,
+    payload: schemas.ReviewUpdate,
+) -> schemas.Review:
+    club = _get_model(session, slug)
+    review = _get_review_for_author(session, club, review_id, user)
+
+    data = payload.model_dump(exclude_unset=True)
+    data = {field: value for field, value in data.items() if value is not None}
+    if data:
+        for field, value in data.items():
+            setattr(review, field, value)
+        review.updated_at = datetime.now(UTC)
+
+    session.add(review)
+    session.commit()
+    session.refresh(review)
+    return _to_review_schema(review, user.avatar_key)
+
+
+def delete_review(
+    session: Session,
+    slug: str,
+    review_id: int,
+    user: models.User,
+) -> None:
+    club = _get_model(session, slug)
+    review = _get_review_for_author(session, club, review_id, user)
+    session.delete(review)
     session.commit()
 
 

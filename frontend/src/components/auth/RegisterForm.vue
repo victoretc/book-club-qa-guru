@@ -9,25 +9,20 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  submit: [payload: { name: string; email: string; password: string }]
+  submit: [payload: { username: string; password: string }]
+  emailLogin: []
 }>()
 
-const name = shallowRef('')
-const email = shallowRef('')
+const username = shallowRef('')
 const password = shallowRef('')
 const passwordRepeat = shallowRef('')
 
-const nameError = shallowRef('')
-const emailError = shallowRef('')
+const usernameError = shallowRef('')
 const passwordError = shallowRef('')
 const repeatError = shallowRef('')
 
-watch(name, () => {
-  nameError.value = ''
-})
-
-watch(email, () => {
-  emailError.value = ''
+watch(username, () => {
+  usernameError.value = ''
 })
 
 watch(password, () => {
@@ -43,22 +38,14 @@ const submitLabel = computed(() => (props.pending ? 'Создаём аккаун
 function validate(): boolean {
   let valid = true
 
-  if (!name.value.trim()) {
-    nameError.value = 'Как к вам обращаться?'
+  if (!username.value.trim()) {
+    usernameError.value = 'Придумайте никнейм'
+    valid = false
+  } else if (username.value.trim().length < 3) {
+    usernameError.value = 'Минимум 3 символа'
     valid = false
   } else {
-    nameError.value = ''
-  }
-
-  const emailValue = email.value.trim()
-  if (!emailValue) {
-    emailError.value = 'Введите email'
-    valid = false
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
-    emailError.value = 'Похоже, в email опечатка'
-    valid = false
-  } else {
-    emailError.value = ''
+    usernameError.value = ''
   }
 
   if (password.value.length < 8) {
@@ -81,8 +68,7 @@ function validate(): boolean {
 function submit(): void {
   if (props.pending || !validate()) return
   emit('submit', {
-    name: name.value.trim(),
-    email: email.value.trim().toLowerCase(),
+    username: username.value.trim(),
     password: password.value,
   })
 }
@@ -110,28 +96,15 @@ function submit(): void {
     </p>
 
     <AuthField
-      id="register-name"
-      v-model="name"
-      label="Имя"
-      autocomplete="name"
-      placeholder="Как вас зовут"
-      :error="nameError"
+      id="register-username"
+      v-model="username"
+      label="Никнейм"
+      autocomplete="username"
+      placeholder="Ваш никнейм"
+      :error="usernameError"
       :disabled="pending"
       required
-      testid="register-name-input"
-    />
-
-    <AuthField
-      id="register-email"
-      v-model="email"
-      label="Email"
-      type="email"
-      autocomplete="email"
-      placeholder="you@example.com"
-      :error="emailError"
-      :disabled="pending"
-      required
-      testid="register-email-input"
+      testid="register-username-input"
     />
 
     <AuthField
@@ -141,6 +114,7 @@ function submit(): void {
       type="password"
       autocomplete="new-password"
       placeholder="Минимум 8 символов"
+      hint="Минимум 8 символов. Не используйте простые пароли — добавьте слова, цифры или символы."
       :error="passwordError"
       :disabled="pending"
       required
@@ -169,6 +143,16 @@ function submit(): void {
     >
       <span v-if="pending" class="auth-spinner" aria-hidden="true"></span>
       {{ submitLabel }}
+    </button>
+
+    <button
+      type="button"
+      class="auth-method-link"
+      :disabled="pending"
+      data-testid="register-email-login-button"
+      @click="emit('emailLogin')"
+    >
+      Войти по ссылке на почту
     </button>
   </form>
 </template>

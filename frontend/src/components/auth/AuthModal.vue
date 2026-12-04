@@ -3,6 +3,7 @@ import { computed, nextTick, onUnmounted, shallowRef, useTemplateRef, watch } fr
 
 import { API_BASE_URL } from '@/api/client'
 import LoginForm from '@/components/auth/LoginForm.vue'
+import RegisterEmailSent from '@/components/auth/RegisterEmailSent.vue'
 import RegisterForm from '@/components/auth/RegisterForm.vue'
 import { useAuthFlow, type AuthMethod } from '@/composables/useAuthFlow'
 import { useAuthModal, type AuthModalMode } from '@/composables/useAuthModal'
@@ -14,12 +15,25 @@ const auth = useAuthStore()
 
 const mode = shallowRef<AuthModalMode>('login')
 const panel = useTemplateRef<HTMLElement>('panel')
+const modalTitle = useTemplateRef<HTMLElement>('modalTitle')
 const lastFocused = shallowRef<HTMLElement | null>(null)
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 const title = computed(() => (mode.value === 'login' ? 'Войти в клуб' : 'Создать аккаунт'))
+
+const sent = computed(() =>
+  mode.value === 'login' ? flow.step.value === 'email-sent' : flow.verificationSent.value,
+)
+
+// В состоянии «Проверьте почту» заголовок живёт в шапке модалки — туда же
+// уводим фокус с исчезнувшей кнопки отправки.
+watch(sent, async (value) => {
+  if (!value || !isOpen.value) return
+  await nextTick()
+  modalTitle.value?.focus()
+})
 
 function requestClose(): void {
   close()
@@ -74,8 +88,8 @@ function changeMethod(method: AuthMethod): void {
   flow.setMethod(method)
 }
 
-function login(payload: { email: string; password: string }): void {
-  void flow.login(payload.email, payload.password)
+function login(payload: { identifier: string; password: string }): void {
+  void flow.login(payload.identifier, payload.password)
 }
 
 function sendEmail(email: string): void {
@@ -86,8 +100,13 @@ function mfa(code: string): void {
   void flow.submitMfa(code)
 }
 
-function register(payload: { name: string; email: string; password: string }): void {
+function register(payload: { username: string; password: string }): void {
   void flow.register(payload)
+}
+
+function emailLogin(): void {
+  changeMode('login')
+  flow.setMethod('email')
 }
 
 function fallback(): void {
@@ -134,8 +153,14 @@ onUnmounted(() => {
         <div class="modal-backdrop" @click="requestClose"></div>
         <div ref="panel" class="modal-panel auth-modal-panel">
           <div class="modal-head">
-            <h2 id="auth-modal-title" class="modal-title" data-testid="auth-modal-title">
-              {{ title }}
+            <h2
+              id="auth-modal-title"
+              ref="modalTitle"
+              class="modal-title"
+              tabindex="-1"
+              data-testid="auth-modal-title"
+            >
+              {{ sent ? 'Проверьте почту' : title }}
             </h2>
             <button
               type="button"
@@ -160,7 +185,7 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+          <div v-if="!sent" class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
             <button
               type="button"
               class="auth-tab"
@@ -199,11 +224,18 @@ onUnmounted(() => {
             @update:method="changeMethod"
           />
 
+          <RegisterEmailSent
+            v-else-if="flow.verificationSent.value"
+            :email="flow.pendingEmail.value"
+            @login="changeMode('login')"
+          />
+
           <RegisterForm
             v-else
             :pending="flow.pending.value"
             :error="flow.error.value"
             @submit="register"
+            @email-login="emailLogin"
           />
         </div>
       </div>
@@ -213,16 +245,55 @@ onUnmounted(() => {
 
 <style scoped>
 .auth-modal-panel {
-  max-width: 460px;
-  max-height: 88svh;
+  max-width: 520px;
+  padding: 32px;
+  gap: 28px;
+  border-radius: 20px;
+  max-height: calc(100svh - clamp(56px, 14vh, 160px) - 20px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
 
+.auth-modal-panel .modal-title {
+  font-size: 26px;
+}
+
+.auth-modal-panel :deep(.auth-form) {
+  gap: 18px;
+}
+
+.auth-modal-panel :deep(.auth-field) {
+  gap: 8px;
+}
+
+/* В состоянии «Проверьте почту» заголовок ведёт шапка модалки — тот же
+   .modal-title, что и у формы. Заголовок внутри .auth-success остаётся
+   только для страницы входа, здесь его прячем, чтобы не дублировать. */
+.auth-modal-panel :deep(.auth-success .auth-title) {
+  display: none;
+}
+
+/* Заголовок получает фокус программно — кольцо вокруг него читается
+   как баг, а Tab до него не доходит. */
+.auth-modal-panel .modal-title:focus {
+  outline: none;
+}
+
 @media (max-width: 600px) {
+  .auth-modal {
+    padding: 16px;
+  }
+
   .auth-modal-panel {
-    max-height: 92svh;
+    padding: 24px;
+    gap: 24px;
+    border-radius: 16px;
+    max-height: calc(100svh - 32px);
+  }
+
+  .auth-modal-panel .modal-title {
+    font-size: 23px;
   }
 }
 

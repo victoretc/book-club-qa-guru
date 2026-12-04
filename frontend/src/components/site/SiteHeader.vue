@@ -2,10 +2,10 @@
 import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { useAuthGate } from '@/composables/useAuthGate'
 import { useAuthModal } from '@/composables/useAuthModal'
 import { useClubFormModal } from '@/composables/useClubFormModal'
 import { SITE_NAME } from '@/constants'
+import UserAvatar from '@/components/profile/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const props = withDefaults(defineProps<{ suffix?: string }>(), { suffix: '' })
@@ -13,7 +13,6 @@ const props = withDefaults(defineProps<{ suffix?: string }>(), { suffix: '' })
 const route = useRoute()
 const { open } = useClubFormModal()
 const { open: openAuthModal } = useAuthModal()
-const { requireAuth } = useAuthGate()
 const auth = useAuthStore()
 const menuOpen = shallowRef(false)
 const menu = useTemplateRef<HTMLElement>('menu')
@@ -36,9 +35,7 @@ function close(): void {
 
 function openForm(): void {
   close()
-  void requireAuth().then((allowed) => {
-    if (allowed) open()
-  })
+  open()
 }
 
 function openLogin(): void {
@@ -163,7 +160,12 @@ onUnmounted(() => {
           :title="auth.displayName"
           data-testid="header-profile-link"
         >
-          <span class="header-avatar" aria-hidden="true">{{ auth.initials }}</span>
+          <UserAvatar
+            :src="auth.user?.avatar_url"
+            :initials="auth.initials"
+            size="sm"
+            class="header-avatar"
+          />
           <span class="header-user-name" :data-testid="`${testPrefix}-user-name`">
             {{ auth.displayName }}
           </span>

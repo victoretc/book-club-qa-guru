@@ -18,6 +18,7 @@ disable_installed_extensions_check()
 TAGS_METADATA = [
     {"name": "auth", "description": "Вход и регистрация через authentik."},
     {"name": "clubs", "description": "Создание, чтение, обновление и удаление клубов."},
+    {"name": "reviews", "description": "Отзывы участников о клубах."},
     {"name": "categories", "description": "Справочник категорий клубов."},
     {"name": "service", "description": "Служебные эндпоинты."},
 ]

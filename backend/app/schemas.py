@@ -20,6 +20,7 @@ class User(BaseModel):
     email: str
     username: str
     name: str
+    avatar_url: str | None = None
     is_active: bool
     created_at: datetime
     last_login_at: datetime | None = None
@@ -103,6 +104,7 @@ class Review(BaseModel):
     club_id: int
     user_id: int
     reviewer_name: str
+    reviewer_avatar_url: str | None = None
     rating: int
     read_pages: int
     text: str
@@ -114,7 +116,7 @@ class ReviewCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     rating: Annotated[int, Field(ge=1, le=5)]
-    read_pages: Annotated[int, Field(ge=0, le=100_000)] = 0
+    read_pages: Annotated[int, Field(ge=1, le=100_000)]
     text: Annotated[str, Field(min_length=1, max_length=5_000)]
 
 
@@ -122,5 +124,5 @@ class ReviewUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     rating: Annotated[int | None, Field(ge=1, le=5)] = None
-    read_pages: Annotated[int | None, Field(ge=0, le=100_000)] = None
+    read_pages: Annotated[int | None, Field(ge=1, le=100_000)] = None
     text: Annotated[str | None, Field(min_length=1, max_length=5_000)] = None

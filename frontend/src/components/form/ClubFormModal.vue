@@ -99,8 +99,16 @@ onUnmounted(() => {
         <div class="modal-backdrop" @click="requestClose"></div>
         <div ref="panel" class="modal-panel club-form-panel">
           <div class="modal-head">
-            <h2 id="club-form-modal-title" class="modal-title" data-testid="add-book-modal-title">Добавить книгу</h2>
-            <button type="button" class="modal-close" aria-label="Закрыть" data-testid="add-book-modal-close-button" @click="requestClose">
+            <h2 id="club-form-modal-title" class="modal-title" data-testid="add-book-modal-title">
+              Добавить книгу
+            </h2>
+            <button
+              type="button"
+              class="modal-close"
+              aria-label="Закрыть"
+              data-testid="add-book-modal-close-button"
+              @click="requestClose"
+            >
               <svg
                 width="18"
                 height="18"
@@ -117,7 +125,7 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <ClubForm @success="onSuccess" @cancel="requestClose" />
+          <ClubForm @success="onSuccess" />
         </div>
       </div>
     </Transition>
@@ -131,13 +139,14 @@ onUnmounted(() => {
 
 .club-form-panel {
   width: 100%;
-  max-width: 640px;
-  max-height: 88svh;
+  max-width: 720px;
+  max-height: calc(100svh - clamp(16px, 6vh, 56px) - 32px);
   padding: 0;
   gap: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  border-radius: 20px;
   animation: none;
 }
 
@@ -145,9 +154,12 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: 20px 24px 16px;
+  padding: 32px 32px 20px;
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-stroke-subtle);
+}
+
+.club-form-panel .modal-title {
+  font-size: 26px;
 }
 
 .modal-enter-active {
@@ -200,18 +212,30 @@ onUnmounted(() => {
 }
 
 @media (max-width: 600px) {
+  .club-form-modal {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+
   .club-form-panel {
-    max-height: 92svh;
+    max-height: calc(100svh - 32px - env(safe-area-inset-bottom));
   }
 
   .club-form-panel .modal-head {
-    padding: 16px 16px 12px;
+    padding: 20px 20px 14px;
+  }
+
+  .club-form-panel .modal-title {
+    font-size: 23px;
   }
 }
 
 @media (max-height: 640px) {
   .club-form-modal {
     padding-top: 12px;
+  }
+
+  .club-form-panel {
+    max-height: calc(100svh - 44px);
   }
 }
 </style>

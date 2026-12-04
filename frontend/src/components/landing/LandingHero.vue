@@ -15,8 +15,12 @@ import LandingMarquee from '@/components/landing/LandingMarquee.vue'
         </p>
       </div>
       <div class="landing-actions">
-        <a href="#catalog" class="base-btn base-btn--primary" data-testid="hero-read-button">Читать</a>
-        <a href="#catalog" class="base-btn base-btn--outline" data-testid="hero-secondary-button">Кликну сюда</a>
+        <a href="#catalog" class="base-btn base-btn--primary" data-testid="hero-read-button"
+          >Читать</a
+        >
+        <a href="#catalog" class="base-btn base-btn--outline" data-testid="hero-secondary-button"
+          >Кликну сюда</a
+        >
       </div>
     </div>
     <LandingMarquee />

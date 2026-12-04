@@ -19,8 +19,7 @@ watch(
     const target = auth.consumeReturnTo()
     await router.isReady()
 
-    const onLoginPage = router.currentRoute.value.name === 'login'
-    if (!target && !onLoginPage) return
+    if (!target) return
 
     const path = target?.path ?? '/'
     if (router.currentRoute.value.fullPath !== path) {

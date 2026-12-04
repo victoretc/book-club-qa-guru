@@ -19,7 +19,9 @@ onMounted(() => {
   const page =
     document.readyState === 'complete'
       ? Promise.resolve()
-      : new Promise<void>((resolve) => window.addEventListener('load', () => resolve(), { once: true }))
+      : new Promise<void>((resolve) =>
+          window.addEventListener('load', () => resolve(), { once: true }),
+        )
 
   Promise.all([fonts, page]).then(hide)
   fallbackTimer = setTimeout(hide, 5000)
@@ -32,7 +34,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="splash" :class="{ 'is-done': done }" :hidden="hidden" aria-hidden="true" data-testid="splash">
+  <div
+    class="splash"
+    :class="{ 'is-done': done }"
+    :hidden="hidden"
+    aria-hidden="true"
+    data-testid="splash"
+  >
     <span class="splash-spinner"></span>
   </div>
 </template>

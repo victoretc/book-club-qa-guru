@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
+import { computed, onMounted, shallowRef } from 'vue'
 
 import { joinClub, leaveClub } from '@/api/clubs'
+import ClubReviews from '@/components/club/ClubReviews.vue'
 import DescriptionExpand from '@/components/club/DescriptionExpand.vue'
 import ShareMenu from '@/components/club/ShareMenu.vue'
 import SiteLayout from '@/components/site/SiteLayout.vue'
@@ -26,21 +27,10 @@ const { club, loading, error, notFound, reload } = useClub(() => props.slug)
 const { categories, load: loadCategories } = useCategories()
 
 const membershipPending = shallowRef(false)
-const infoOpen = shallowRef(false)
-const infoWrap = useTemplateRef<HTMLElement>('infoWrap')
-
-function onDocumentClick(event: MouseEvent): void {
-  if (!infoOpen.value) return
-  if (infoWrap.value?.contains(event.target as Node)) return
-  infoOpen.value = false
-}
 
 onMounted(() => {
   void loadCategories()
-  document.addEventListener('click', onDocumentClick)
 })
-
-onUnmounted(() => document.removeEventListener('click', onDocumentClick))
 
 useDocumentTitle(() => club.value?.book_title ?? 'Клуб')
 
@@ -81,7 +71,9 @@ async function updateMembership(
     await reload()
     show(message)
   } catch (reason) {
-    show(reason instanceof Error ? reason.message : 'Не удалось обновить участие в клубе')
+    show(reason instanceof Error ? reason.message : 'Не удалось обновить участие в клубе', {
+      variant: 'error',
+    })
   } finally {
     membershipPending.value = false
   }
@@ -117,7 +109,11 @@ async function onLeave(): Promise<void> {
       <div class="detail-card-wrap">
         <div class="detail-card">
           <div class="card-back-row">
-            <RouterLink :to="{ path: '/', hash: '#catalog' }" class="detail-back" data-testid="back-to-catalog-link">
+            <RouterLink
+              :to="{ path: '/', hash: '#catalog' }"
+              class="detail-back"
+              data-testid="back-to-catalog-link"
+            >
               <svg
                 width="18"
                 height="18"
@@ -132,8 +128,10 @@ async function onLeave(): Promise<void> {
                 <path d="m12 19-7-7 7-7" />
                 <path d="M19 12H5" />
               </svg>
-              <span>Назад в каталог</span>
+              <span>Назад</span>
             </RouterLink>
+
+            <ShareMenu v-if="club" :url="shareUrl" :title="shareTitle" />
           </div>
 
           <template v-if="club">
@@ -162,53 +160,17 @@ async function onLeave(): Promise<void> {
             <div class="card-divider"></div>
 
             <div class="card-actions">
-              <div v-if="!club.is_member" ref="infoWrap" class="join-action">
-                <button
-                  type="button"
-                  class="base-btn join-btn"
-                  :disabled="membershipPending"
-                  :aria-busy="membershipPending ? 'true' : 'false'"
-                  data-testid="join-club-button"
-                  @click="onJoin"
-                >
-                  Присоединиться
-                </button>
-                <button
-                  type="button"
-                  class="join-info"
-                  :aria-expanded="infoOpen ? 'true' : 'false'"
-                  aria-label="Что значит присоединиться к клубу"
-                  aria-controls="join-tip"
-                  aria-describedby="join-tip"
-                  data-testid="join-info-button"
-                  @click.stop="infoOpen = !infoOpen"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 11v5" />
-                    <path d="M12 8h.01" />
-                  </svg>
-                </button>
-                <span
-                  id="join-tip"
-                  class="join-tip"
-                  :class="{ 'is-open': infoOpen }"
-                  role="tooltip"
-                >
-                  Присоединение добавляет вас в участники клуба и в фильтр «Участвую».
-                  Читать клуб можно и без него.
-                </span>
-              </div>
+              <button
+                v-if="!club.is_member"
+                type="button"
+                class="base-btn join-btn"
+                :disabled="membershipPending"
+                :aria-busy="membershipPending ? 'true' : 'false'"
+                data-testid="join-club-button"
+                @click="onJoin"
+              >
+                Присоединиться
+              </button>
 
               <button
                 v-else
@@ -219,6 +181,21 @@ async function onLeave(): Promise<void> {
                 data-testid="leave-club-button"
                 @click="onLeave"
               >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <path d="m16 17 5-5-5-5" />
+                  <path d="M21 12H9" />
+                </svg>
                 Покинуть
               </button>
 
@@ -246,9 +223,11 @@ async function onLeave(): Promise<void> {
                 </svg>
                 Telegram чат
               </a>
-
-              <ShareMenu :url="shareUrl" :title="shareTitle" />
             </div>
+
+            <div class="card-divider"></div>
+
+            <ClubReviews :slug="club.slug" :is-member="club.is_member" />
           </template>
 
           <template v-else-if="error">
@@ -256,7 +235,12 @@ async function onLeave(): Promise<void> {
               <h1 class="card-title">Не удалось загрузить клуб</h1>
             </div>
             <p class="card-desc" role="alert">{{ error }}</p>
-            <button type="button" class="base-btn base-btn--brand-outline" data-testid="club-retry-button" @click="reload">
+            <button
+              type="button"
+              class="base-btn base-btn--brand-outline"
+              data-testid="club-retry-button"
+              @click="reload"
+            >
               Повторить
             </button>
           </template>

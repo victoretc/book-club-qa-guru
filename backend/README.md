@@ -78,7 +78,7 @@ docker compose up -d --build
 ### Как проверить вход
 
 1. Запустите фронтенд (`cd frontend && npm run dev`) и откройте
-   http://localhost:5173/login.
+   http://localhost:5173 — модалка входа откроется по кнопке «Войти».
 2. **Пароль:** форма на странице входа → `admin@bookclub.local` / `admin`.
    Fallback без кастомного UI: `GET /api/v1/auth/login`.
 3. **Ссылка на почту:** вкладка «Ссылка на почту» → введите email → откройте

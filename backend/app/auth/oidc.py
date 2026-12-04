@@ -55,6 +55,21 @@ def public_url(url: str) -> str:
     return result
 
 
+def forwarded_headers() -> dict[str, str]:
+    """Заголовки reverse proxy, которые ждёт authentik.
+
+    authentik строит `iss` из Host запроса. Backend ходит в него по внутреннему
+    адресу (``authentik:9000``), поэтому без этих заголовков в токене окажется
+    внутренний issuer, а end-session на публичном адресе его отвергнет.
+    """
+    public = urlsplit(settings.authentik_url)
+    return {
+        "Host": public.netloc,
+        "X-Forwarded-Host": public.netloc,
+        "X-Forwarded-Proto": public.scheme,
+    }
+
+
 async def get_oidc_configuration(*, force: bool = False) -> OIDCConfiguration:
     key = _discovery_url()
     if not force and key in _config_cache:
@@ -67,7 +82,9 @@ async def get_oidc_configuration(*, force: bool = False) -> OIDCConfiguration:
 
     try:
         config = OIDCConfiguration(
-            issuer=data["issuer"],
+            # Discovery запрашивается по внутреннему адресу и строит issuer
+            # из Host — возвращаем токенам публичный issuer.
+            issuer=public_url(data["issuer"]),
             authorization_endpoint=data["authorization_endpoint"],
             token_endpoint=data["token_endpoint"],
             jwks_uri=data["jwks_uri"],
@@ -112,7 +129,7 @@ async def exchange_code(*, code: str, code_verifier: str) -> dict:
         response = await client.post(
             config.token_endpoint,
             data=payload,
-            headers={"Accept": "application/json"},
+            headers={"Accept": "application/json", **forwarded_headers()},
         )
 
     if response.status_code >= 400:
@@ -179,3 +196,16 @@ def clear_cache() -> None:
     """Сбросить кэш discovery/JWKS (нужно в тестах)."""
     _config_cache.clear()
     _jwks_cache.clear()
+
+
+def id_token_issuer(id_token: str) -> str | None:
+    """Issuer из id_token без проверки подписи — нужен для logout-фолбэка."""
+    try:
+        claims = jwt.decode(
+            id_token,
+            options={"verify_signature": False, "verify_aud": False, "verify_exp": False},
+        )
+    except jwt.PyJWTError:
+        return None
+    issuer = claims.get("iss")
+    return str(issuer) if issuer else None

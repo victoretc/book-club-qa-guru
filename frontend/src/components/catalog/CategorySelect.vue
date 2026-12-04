@@ -14,8 +14,10 @@ const wrap = useTemplateRef<HTMLElement>('wrap')
 
 const currentName = computed(() => {
   if (!props.activeSlug) return 'все клубы'
-  return props.categories.find((category) => category.slug === props.activeSlug)?.name.toLowerCase()
-    ?? 'все клубы'
+  return (
+    props.categories.find((category) => category.slug === props.activeSlug)?.name.toLowerCase() ??
+    'все клубы'
+  )
 })
 
 function setOpen(value: boolean): void {
@@ -62,7 +64,11 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
               <span class="category-select-name">{{ currentName }}</span>
             </span>
           </span>
-          <span class="category-select-count vacancy-count" data-testid="category-select-count-text">{{ count }}</span>
+          <span
+            class="category-select-count vacancy-count"
+            data-testid="category-select-count-text"
+            >{{ count }}</span
+          >
         </span>
       </div>
 

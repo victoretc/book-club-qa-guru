@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue'
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue'
 
 import AuthField from '@/components/auth/AuthField.vue'
 import type { AuthMethod, AuthStep } from '@/composables/useAuthFlow'
@@ -12,7 +12,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  login: [payload: { email: string; password: string }]
+  login: [payload: { identifier: string; password: string }]
   sendEmail: [email: string]
   mfa: [code: string]
   back: []
@@ -20,19 +20,25 @@ const emit = defineEmits<{
   'update:method': [method: AuthMethod]
 }>()
 
-const email = shallowRef('')
+const identifier = shallowRef('')
 const password = shallowRef('')
 const code = shallowRef('')
-const emailError = shallowRef('')
+const identifierError = shallowRef('')
 const passwordError = shallowRef('')
 const codeError = shallowRef('')
+const successTitle = useTemplateRef<HTMLElement>('successTitle')
 
 const isEmailMethod = computed(() => props.method === 'email')
 const isMfa = computed(() => props.step === 'mfa')
 const isEmailSent = computed(() => props.step === 'email-sent')
 
-watch(email, () => {
-  emailError.value = ''
+const identifierLabel = computed(() => (isEmailMethod.value ? 'Электропочта' : 'Никнейм'))
+const identifierPlaceholder = computed(() =>
+  isEmailMethod.value ? 'you@example.com' : 'Ваш никнейм',
+)
+
+watch(identifier, () => {
+  identifierError.value = ''
 })
 
 watch(password, () => {
@@ -43,23 +49,32 @@ watch(code, () => {
   codeError.value = ''
 })
 
+// Кнопка отправки исчезает из DOM — фокус не должен улетать в body
+// (в модалке это ломало ловушку фокуса). Ведём его на заголовок состояния.
+watch(isEmailSent, async (sent) => {
+  if (!sent) return
+  await nextTick()
+  successTitle.value?.focus()
+})
+
 const submitLabel = computed(() => {
-  if (props.pending) return isMfa.value ? 'Проверяем…' : isEmailMethod.value ? 'Отправляем…' : 'Входим…'
+  if (props.pending)
+    return isMfa.value ? 'Проверяем…' : isEmailMethod.value ? 'Отправляем…' : 'Входим…'
   if (isMfa.value) return 'Подтвердить код'
   return isEmailMethod.value ? 'Отправить ссылку' : 'Войти'
 })
 
-function validateEmail(): boolean {
-  const value = email.value.trim()
+function validateIdentifier(): boolean {
+  const value = identifier.value.trim()
   if (!value) {
-    emailError.value = 'Введите email'
+    identifierError.value = isEmailMethod.value ? 'Введите email' : 'Введите никнейм'
     return false
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-    emailError.value = 'Похоже, в email опечатка'
+  if (isEmailMethod.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    identifierError.value = 'Похоже, в email опечатка'
     return false
   }
-  emailError.value = ''
+  identifierError.value = ''
   return true
 }
 
@@ -76,12 +91,10 @@ function submit(): void {
     return
   }
 
-  if (!validateEmail()) return
-
-  const normalizedEmail = email.value.trim().toLowerCase()
+  if (!validateIdentifier()) return
 
   if (isEmailMethod.value) {
-    emit('sendEmail', normalizedEmail)
+    emit('sendEmail', identifier.value.trim().toLowerCase())
     return
   }
 
@@ -90,12 +103,17 @@ function submit(): void {
     return
   }
   passwordError.value = ''
-  emit('login', { email: normalizedEmail, password: password.value })
+  emit('login', { identifier: identifier.value.trim(), password: password.value })
+}
+
+function resend(): void {
+  if (props.pending) return
+  emit('sendEmail', identifier.value.trim().toLowerCase())
 }
 
 function changeMethod(method: AuthMethod): void {
   if (props.pending) return
-  emailError.value = ''
+  identifierError.value = ''
   passwordError.value = ''
   codeError.value = ''
   emit('update:method', method)
@@ -104,56 +122,63 @@ function changeMethod(method: AuthMethod): void {
 
 <template>
   <div v-if="isEmailSent" class="auth-success" data-testid="login-email-sent">
-    <span class="auth-success-icon" aria-hidden="true">
+    <div class="auth-success-body">
+      <h2 ref="successTitle" class="auth-title" tabindex="-1">Проверьте почту</h2>
+
+      <div class="auth-success-address">
+        <p class="auth-success-mail-label">Отправили ссылку для входа на</p>
+        <p class="auth-success-email">{{ identifier }}</p>
+
+        <div class="auth-success-meta">
+          <p class="auth-success-expiry">Ссылка живёт 30 минут</p>
+          <button
+            type="button"
+            class="auth-success-edit"
+            :disabled="pending"
+            data-testid="login-edit-email"
+            @click="emit('back')"
+          >
+            Изменить адрес
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p v-if="error" class="auth-alert" role="alert" data-testid="login-error">
       <svg
-        width="24"
-        height="24"
+        width="18"
+        height="18"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.8"
+        stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
+        aria-hidden="true"
       >
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <path d="m3 7 9 6 9-6" />
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
       </svg>
-    </span>
-    <div>
-      <h2 class="auth-success-title">Проверьте почту</h2>
-      <p class="auth-success-text">
-        Отправили ссылку для входа на <strong>{{ email }}</strong>. Она живёт 30 минут.
-      </p>
-      <button type="button" class="auth-link-button" @click="emit('back')">
-        Отправить ещё раз
+      <span>{{ error }}</span>
+    </p>
+
+    <div class="auth-success-actions">
+      <button
+        type="button"
+        class="auth-submit"
+        :disabled="pending"
+        :aria-busy="pending ? 'true' : 'false'"
+        data-testid="login-resend"
+        @click="resend"
+      >
+        <span v-if="pending" class="auth-spinner" aria-hidden="true"></span>
+        {{ pending ? 'Отправляем…' : 'Отправить ещё раз' }}
       </button>
     </div>
   </div>
 
   <template v-else>
-    <div v-if="!isMfa" class="auth-method-switch" role="group" aria-label="Способ входа">
-      <button
-        type="button"
-        class="auth-method"
-        :class="{ 'is-active': !isEmailMethod }"
-        :disabled="pending"
-        data-testid="login-password-button"
-        @click="changeMethod('password')"
-      >
-        Пароль
-      </button>
-      <button
-        type="button"
-        class="auth-method"
-        :class="{ 'is-active': isEmailMethod }"
-        :disabled="pending"
-        data-testid="login-email-button"
-        @click="changeMethod('email')"
-      >
-        Ссылка на почту
-      </button>
-    </div>
-
     <div v-if="isMfa" class="auth-mfa-head">
       <span class="auth-mfa-icon" aria-hidden="true">
         <svg
@@ -212,16 +237,16 @@ function changeMethod(method: AuthMethod): void {
 
       <template v-else>
         <AuthField
-          id="auth-email"
-          v-model="email"
-          label="Email"
-          type="email"
-          autocomplete="email"
-          placeholder="you@example.com"
-          :error="emailError"
+          id="auth-identifier"
+          v-model="identifier"
+          :label="identifierLabel"
+          :type="isEmailMethod ? 'email' : 'text'"
+          :autocomplete="isEmailMethod ? 'email' : 'username'"
+          :placeholder="identifierPlaceholder"
+          :error="identifierError"
           :disabled="pending"
           required
-          testid="login-email-input"
+          testid="login-identifier-input"
         />
 
         <AuthField
@@ -242,7 +267,6 @@ function changeMethod(method: AuthMethod): void {
       <button
         type="submit"
         class="auth-submit"
-        :class="{ 'auth-submit--secondary': isEmailMethod && !isMfa }"
         :disabled="pending"
         :aria-busy="pending ? 'true' : 'false'"
         data-testid="login-submit"
@@ -253,6 +277,17 @@ function changeMethod(method: AuthMethod): void {
 
       <button v-if="isMfa" type="button" class="auth-link-button" @click="emit('fallback')">
         Другой способ входа
+      </button>
+
+      <button
+        v-else
+        type="button"
+        class="auth-method-link"
+        :disabled="pending"
+        :data-testid="isEmailMethod ? 'login-password-button' : 'login-email-button'"
+        @click="changeMethod(isEmailMethod ? 'password' : 'email')"
+      >
+        {{ isEmailMethod ? 'Войти с паролем' : 'Войти по ссылке на почту' }}
       </button>
     </form>
   </template>

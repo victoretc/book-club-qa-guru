@@ -2,6 +2,7 @@ import { computed, shallowRef } from 'vue'
 
 import {
   AuthFlowError,
+  AuthRedirectError,
   beginEmailLogin,
   beginPasswordLogin,
   finishLogin,
@@ -14,8 +15,7 @@ export type AuthStep = 'credentials' | 'mfa' | 'email-sent'
 export type AuthMethod = 'password' | 'email'
 
 export interface RegisterPayload {
-  name: string
-  email: string
+  username: string
   password: string
 }
 
@@ -44,6 +44,7 @@ export function useAuthFlow() {
     try {
       return await task()
     } catch (reason) {
+      if (reason instanceof AuthRedirectError) return null
       error.value = errorText(reason)
       return null
     } finally {
@@ -58,8 +59,8 @@ export function useAuthFlow() {
     })
   }
 
-  async function login(email: string, password: string): Promise<void> {
-    const result = await run(() => beginPasswordLogin(email, password))
+  async function login(identifier: string, password: string): Promise<void> {
+    const result = await run(() => beginPasswordLogin(identifier, password))
     if (!result) return
 
     authorizeUrl.value = result.authorizeUrl
@@ -89,15 +90,14 @@ export function useAuthFlow() {
   async function register(payload: RegisterPayload): Promise<void> {
     const result = await run(() =>
       registerAccount({
-        name: payload.name,
-        email: payload.email,
+        username: payload.username,
         password: payload.password,
       }),
     )
     if (!result) return
 
     if (result.verificationSent) {
-      pendingEmail.value = payload.email
+      pendingEmail.value = payload.username
       verificationSent.value = true
       return
     }

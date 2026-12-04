@@ -9,6 +9,8 @@ import type { User } from '@/types/api'
 vi.mock('@/api/auth', () => ({
   fetchCurrentUser: vi.fn<() => Promise<User>>(),
   updateCurrentUser: vi.fn<() => Promise<User>>(),
+  uploadAvatar: vi.fn<() => Promise<User>>(),
+  deleteAvatar: vi.fn<() => Promise<User>>(),
   requestLogout: vi.fn<() => Promise<{ logout_url: string }>>(),
   authLoginUrl: (method: string) => `http://api.test/auth/${method}`,
 }))
@@ -22,6 +24,7 @@ function user(): User {
     email: 'tester@example.com',
     username: 'tester',
     name: 'Тестировщик',
+    avatar_url: null,
     is_active: true,
     created_at: '2026-01-01T00:00:00Z',
     last_login_at: null,

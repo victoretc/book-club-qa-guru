@@ -4,40 +4,14 @@ import type { Category } from '@/types/api'
 defineProps<{
   categories: Category[]
   activeSlug: string
-  favoritesOnly: boolean
   participatingOnly: boolean
 }>()
 
-defineEmits<{ 'toggle-favorites': []; 'toggle-participating': [] }>()
+defineEmits<{ 'toggle-participating': [] }>()
 </script>
 
 <template>
   <nav class="category-chips" aria-label="Категории">
-    <button
-      type="button"
-      class="chip chip--fav"
-      :class="{ 'chip--active': favoritesOnly }"
-      :aria-pressed="favoritesOnly ? 'true' : 'false'"
-      data-testid="favorites-chip-button"
-      @click="$emit('toggle-favorites')"
-    >
-      <svg
-        class="chip-fav-ico"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-      </svg>
-      Избранное
-    </button>
-
     <button
       type="button"
       class="chip chip--joined"

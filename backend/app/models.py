@@ -80,6 +80,7 @@ class User(SQLModel, table=True):
     email: str = Field(max_length=320, index=True)
     username: str = Field(max_length=150)
     name: str = Field(max_length=255, default="")
+    avatar_key: str | None = Field(default=None, max_length=512)
     is_active: bool = Field(default=True)
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC),
@@ -114,7 +115,7 @@ class Review(SQLModel, table=True):
     )
     reviewer_name: str = Field(max_length=255, default="")
     rating: int = Field(ge=1, le=5)
-    read_pages: int = Field(default=0, ge=0)
+    read_pages: int = Field(ge=1)
     text: str = Field(sa_column=Column(Text, nullable=False))
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC),

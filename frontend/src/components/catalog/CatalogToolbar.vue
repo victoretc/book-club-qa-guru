@@ -5,8 +5,12 @@ import type { ViewMode } from '@/composables/useViewMode'
 
 const search = defineModel<string>({ required: true })
 
-defineProps<{ mode: ViewMode }>()
-defineEmits<{ search: []; 'update:mode': [value: ViewMode] }>()
+defineProps<{ mode: ViewMode; favoritesOnly: boolean }>()
+defineEmits<{
+  search: []
+  'update:mode': [value: ViewMode]
+  'toggle-favorites': []
+}>()
 
 const filters = useTemplateRef<HTMLElement>('filters')
 
@@ -36,7 +40,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
           aria-label="Найти книжный клуб"
           data-testid="catalog-search-input"
           @keydown.enter="$emit('search')"
-        >
+        />
         <button
           type="button"
           class="base-btn base-btn--primary search-btn"
@@ -60,6 +64,31 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
           </svg>
         </button>
       </div>
+
+      <button
+        type="button"
+        class="favorites-toggle"
+        :class="{ 'is-active': favoritesOnly }"
+        :aria-label="favoritesOnly ? 'Показать все клубы' : 'Показать избранное'"
+        :aria-pressed="favoritesOnly ? 'true' : 'false'"
+        title="Избранное"
+        data-testid="favorites-filter-button"
+        @click="$emit('toggle-favorites')"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+      </button>
 
       <div class="view-toggle" role="group" aria-label="Вид карточек">
         <button

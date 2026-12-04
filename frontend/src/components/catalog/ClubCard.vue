@@ -31,9 +31,7 @@ const avatars = computed(() =>
   })),
 )
 
-const cardTitle = computed(() =>
-  isAuthor.value ? props.club.title : props.club.book_title,
-)
+const cardTitle = computed(() => (isAuthor.value ? props.club.title : props.club.book_title))
 
 function onFavoriteClick(): void {
   const added = toggleFavorite(props.club.slug)

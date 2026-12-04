@@ -9,6 +9,7 @@ export interface User {
   email: string
   username: string
   name: string
+  avatar_url: string | null
   is_active: boolean
   created_at: string
   last_login_at: string | null
@@ -50,3 +51,24 @@ export interface ClubCreatePayload {
   description: string
   telegram_chat_link: string | null
 }
+
+export interface Review {
+  id: number
+  club_id: number
+  user_id: number
+  reviewer_name: string
+  reviewer_avatar_url: string | null
+  rating: number
+  read_pages: number
+  text: string
+  created_at: string
+  updated_at: string | null
+}
+
+export interface ReviewPayload {
+  rating: number
+  read_pages: number
+  text: string
+}
+
+export type ReviewUpdatePayload = Partial<ReviewPayload>

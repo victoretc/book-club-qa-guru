@@ -326,7 +326,7 @@ main {
 .header-inner {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
@@ -353,10 +353,17 @@ main {
   width: 100%;
 }
 
-/* Ряд «назад» внутри карточки клуба. */
+/* Ряд «назад / поделиться» внутри карточки клуба. Нижний отступ
+   добавляется к gap карточки (20px), чтобы заголовок не прилипал
+   к кнопкам. */
 .card-back-row {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   width: 100%;
+  margin-bottom: 12px;
 }
 
 /* Стрелка «назад» — пилюля в левом верхнем углу карточки:
@@ -397,7 +404,7 @@ main {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .header-nav-link {
@@ -575,7 +582,7 @@ button.header-nav-link {
 .header-account {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -601,18 +608,11 @@ button.header-nav-link {
   outline-offset: 2px;
 }
 
+/* Фото добавляется поверх прежней круглой плашки; её цвет остаётся
+   прежним — brand-soft с brand-иконкой. */
 .header-avatar {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--color-brand-soft);
-  color: var(--color-brand);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
+  --user-avatar-bg: var(--color-brand-soft);
+  --user-avatar-color: var(--color-brand);
 }
 
 .header-user-name {
@@ -1051,27 +1051,8 @@ button.header-nav-link {
   height: 16px;
 }
 
-/* Таблетка «Избранное» — мобильный двойник чекбокса из сайдбара: тот же
-   pill, что и категории, плюс закладка слева (как на карточке клуба).
-   Активность приходит классом .chip--active из catalog.js — закладка
-   становится синей и заливается. */
-/* Активность приходит классом .chip--active из catalog.js — синей
-   становится только закладка, текст остаётся обычным. */
-.chip--fav {
-  color: var(--color-text);
-  background: var(--color-surface);
-}
-
-.chip--fav.chip--active .chip-fav-ico {
-  color: var(--color-brand);
-}
-
-.chip--fav.chip--active .chip-fav-ico path {
-  fill: currentColor;
-}
-
-/* «Участвую» — двойник чекбокса из сайдбара: активная иконка становится
-   брендовой, текст остаётся обычным, как у «Избранного». */
+/* «Участвую» — двойник чекбокса из сайдбара: тот же pill, что и
+   категории, плюс иконка слева. Активная иконка становится брендовой. */
 .chip--joined.chip--active .chip-fav-ico {
   color: var(--color-brand);
 }
@@ -1711,63 +1692,72 @@ button.header-nav-link {
   }
 }
 
-/* ===== Уведомление избранного (favorites toast) =====
-   Дизайн — ToastNotification из book-club-web: белая плашка, зелёная
-   иконка-кружок, текст, крестик закрытия. Отличие: закреплено вверху
-   экрана (как в book-club-web), максимально близко к верхней кромке —
-   шапка не липкая, плашка висит поверх контента. Живёт 5 секунд,
-   закрывается крестиком или кликом по плашке. */
+/* ===== Toast (favorites / share) =====
+   Светлая плашка в языке формы входа: белая поверхность, тонкая
+   обводка, мягкая тень. Успех — зелёный акцент, ошибка — красный.
+   Держится 5 секунд, закрывается крестиком или кликом по плашке. */
 .fav-toast {
+  --toast-accent: var(--color-success);
+  --toast-accent-ink: #1f9d55;
+  --toast-accent-soft: rgba(66, 207, 113, 0.12);
+
   position: fixed;
-  top: 16px;
-  left: 50%;
-  z-index: 1000;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1100;
   display: flex;
   align-items: center;
-  gap: 7px;
-  max-width: 420px;
+  gap: 12px;
   width: max-content;
+  max-width: min(440px, calc(100vw - 48px));
   box-sizing: border-box;
-  padding: 18px 20px;
-  border-radius: 12px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--color-stroke-subtle);
+  border-radius: 16px;
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-lg);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.45;
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-50%) translateY(-12px) scale(0.95);
-  transition:
-    opacity 0.2s ease-in,
-    transform 0.2s ease-in,
-    visibility 0s linear 0.2s;
+  transform: translateY(10px) translateX(8px) scale(0.98);
+  transition-property: opacity, transform, visibility;
+  transition-duration: 150ms, 150ms, 0s;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition-delay: 0s, 0s, 150ms;
   pointer-events: none;
+}
+
+.fav-toast--error {
+  --toast-accent: var(--color-error);
+  --toast-accent-ink: var(--color-error);
+  --toast-accent-soft: var(--color-error-soft);
 }
 
 .fav-toast.is-visible {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) scale(1);
-  transition:
-    opacity 0.25s var(--ease-out),
-    transform 0.25s var(--ease-out);
+  transform: translateY(0) translateX(0) scale(1);
+  transition-property: opacity, transform;
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   pointer-events: auto;
 }
 
 .fav-toast-icon-wrap {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
-  flex-shrink: 0;
-  background: rgba(66, 207, 113, 0.1);
-  color: var(--color-success);
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--toast-accent-soft);
+  color: var(--toast-accent-ink);
 }
 
 .fav-toast-ico {
@@ -1778,139 +1768,236 @@ button.header-nav-link {
   flex: 1;
   min-width: 0;
   color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
 .fav-toast-close {
-  flex-shrink: 0;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
-  margin: -4px -6px -4px 0;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 50%;
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
-  transition:
-    color var(--duration-fast) ease,
-    background var(--duration-fast) ease;
+  transition-property: background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+
+.fav-toast-close:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .fav-toast-close:hover {
+    background: var(--color-bg);
     color: var(--color-text);
-    background: var(--color-brand-soft);
+  }
+}
+
+@media (max-width: 1200px) {
+  /* Плавающая нижняя навигация тоже сидит внизу по центру — поднимаем
+     тост над ней, чтобы плашки не наезжали друг на друга. */
+  .fav-toast {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-width: 768px) {
-  /* Высоко под самой кромкой: шапка не липкая, safe-area для выреза. */
   .fav-toast {
-    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 32px);
   }
 }
 
-@media (max-width: 480px) {
-  .fav-toast {
-    left: 16px;
-    right: 16px;
-    width: auto;
-    max-width: none;
-    transform: translateY(-12px) scale(0.95);
+@media (prefers-reduced-motion: reduce) {
+  .fav-toast,
+  .fav-toast.is-visible {
+    transform: none;
+    transition-property: opacity, visibility;
+    transition-duration: 150ms, 0s;
+    transition-timing-function: ease-out;
+    transition-delay: 0s, 150ms;
   }
 
   .fav-toast.is-visible {
-    transform: scale(1);
+    transition-property: opacity;
+    transition-duration: 150ms;
   }
 }
 
 /* Модификатор для тоста «Ссылка скопирована» (страница клуба,
-   markup в layouts/clubs/single.html): шире штатного тоста и ниже —
-   не садится на шапку. */
+   markup в layouts/clubs/single.html): шире штатного тоста. */
 .fav-toast--share {
-  top: 24px;
-  width: min(560px, calc(100vw - 32px));
+  width: min(560px, calc(100vw - 48px));
   max-width: none;
 }
 
 @media (max-width: 768px) {
   .fav-toast--share {
-    top: calc(16px + env(safe-area-inset-top, 0px));
-  }
-}
-
-@media (max-width: 480px) {
-  /* Штатное правило ≤480 растягивает тост на всю ширину с полями
-     16px — отдаём ему width: auto, чтобы не спорить с left/right. */
-  .fav-toast--share {
     width: auto;
+    max-width: calc(100vw - 32px);
   }
 }
 
 /* ===== Плашка «Мы не собираем ваши данные» (privacy note) =====
-   Внизу слева, без подложки: текст + «Ок». Показ/скрытие —
-   static/js/privacy.js (флаг в localStorage). */
+   Мини-карточка в языке формы входа: иконка-замок, заголовок,
+   пояснение и жёлтая кнопка подтверждения. Показ/скрытие —
+   PrivacyNote.vue (флаг в localStorage). */
 .privacy-note {
   position: fixed;
   left: 24px;
   bottom: 24px;
   z-index: 1100;
   display: flex;
-  align-items: center;
-  gap: 16px;
-  max-width: 380px;
+  flex-direction: column;
+  gap: 20px;
+  width: 344px;
+  max-width: calc(100vw - 48px);
   box-sizing: border-box;
-  padding: 16px 18px;
-  /* Закругления как у карточек клубов: база 16px (.club-card),
-     на десктопе у карточек в сетке 12px (.club-card--grid, min-width 768). */
-  border-radius: 16px;
+  padding: 24px;
+  /* Радиус как у панели входа (.auth-modal-panel): форма, а не тост. */
+  border: 1px solid var(--color-stroke-subtle);
+  border-radius: 20px;
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
   font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.45;
   color: var(--color-text-secondary);
+  animation: privacy-note-in 300ms var(--ease-out) both;
 }
 
-@media (min-width: 768px) {
-  .privacy-note {
-    border-radius: 12px;
+@keyframes privacy-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }
 
-.privacy-note[hidden] {
-  display: none;
+@keyframes privacy-note-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Шапка карточки — та же связка иконки и заголовка, что в форме входа
+   (.auth-mfa-head / .auth-mfa-icon). */
+.privacy-note-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.privacy-note-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.privacy-note-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.privacy-note-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  text-wrap: pretty;
 }
 
 .privacy-note-text {
   margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
 }
 
-/* Компактнее дефолтной .base-btn (48px) — плашка не должна занимать
-   полэкрана. */
+/* Кнопка 1-в-1 с .auth-submit: 48px вместо 52, чтобы карточка была
+   компактной, остальное — тот же жёлтый, радиус и типографика. */
 .privacy-note-ok {
-  flex-shrink: 0;
-  height: 40px;
-  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font-family: var(--font-body);
   font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition:
+    filter 180ms ease,
+    scale 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .privacy-note-ok:hover {
+    filter: brightness(0.96);
+  }
+}
+
+.privacy-note-ok:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.privacy-note-ok:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .privacy-note {
+    animation: privacy-note-fade 150ms ease-out both;
+  }
+
+  .privacy-note-ok {
+    transition: filter 180ms ease;
+  }
+}
+
+@media (max-width: 768px) {
+  .privacy-note {
+    /* Выше таб-бара (.bnav, z-index 1050): карточка не должна его
+       перекрывать. */
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 @media (max-width: 480px) {
   .privacy-note {
     left: 16px;
     right: 16px;
-    bottom: 16px;
+    width: auto;
     max-width: none;
-    /* Текст прижат влево, «Ок» — у правого края на той же дистанции
-       (симметричный padding плашки). */
-    justify-content: space-between;
-  }
-
-  .privacy-note-text {
-    flex: 1;
+    padding: 20px;
+    gap: 16px;
+    border-radius: 16px;
   }
 }
 
@@ -2091,6 +2178,41 @@ button.header-nav-link {
   display: block;
 }
 
+/* «Избранное» рядом с поиском: самостоятельная белая плашка 56px,
+   как поиск и переключатель вида. Активна — тёмная, закладка залита. */
+.favorites-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 15px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .favorites-toggle:hover:not(.is-active) {
+    background: #ececef;
+    color: var(--color-text);
+  }
+}
+
+.favorites-toggle.is-active {
+  background: #191919;
+  color: #ffffff;
+}
+
+.favorites-toggle.is-active svg {
+  fill: currentColor;
+}
+
 /* Переключатель вида скрывается на телефоне вместе с табами типа:
    карточки в одну колонку одинаковы в обоих режимах. padding 6px, чтобы
    плашка была 56px — вровень с поиском. */
@@ -2237,7 +2359,7 @@ button.header-nav-link {
   }
 }
 
-/* Чекбокс «Избранное» — копия member-checkbox из book-club-web
+/* Чекбокс «Участвую» — копия member-checkbox из book-club-web
    (CategorySidebar.vue): бокс 18px, скругление 5px, заливка брендом.
    padding-top сайдбара подобран так, чтобы центр строки совпадал с
    центром плашки поиска (56px высоты → (56-38)/2 = 9px). */
@@ -2252,11 +2374,10 @@ button.header-nav-link {
   cursor: pointer;
   user-select: none;
   /* Разрыв от селекта категорий: у сайдбара gap 1px, одного
-      padding-top 10px мало — чекбокс слипался с селектом. 8px —
-      штатный отступ сайта (gap у .filters-section и др.). */
-  margin-top: 8px;
+      padding-top 10px мало — чекбокс слипался с селектом. */
+  margin-top: 6px;
   /* padding-left 0: бокс начинается по левому краю селекта категорий. */
-  padding: 10px 14px 10px 0;
+  padding: 7px 14px 7px 0;
   border-radius: 10px;
 }
 
@@ -2617,14 +2738,20 @@ button.header-nav-link {
 }
 
 /* Ширина контента на главной: .content-grid и .filters-section —
-   minmax(0,704px) + gap 16 + 300px = 1020px, по центру. Держим ту же. */
+   minmax(0,704px) + gap 16 + 300px = 1020px, по центру. Держим ту же.
+   Карточка растягивается на всю оставшуюся высоту страницы — короткая
+   карточка не оставляет пустоту до футера. */
 .detail-card-wrap {
+  flex: 1;
+  display: flex;
   width: 100%;
   max-width: 1020px;
   margin: 0 auto;
 }
 
 .detail-card {
+  flex: 1;
+  width: 100%;
   background: var(--color-surface);
   border-radius: 16px; /* как .club-card (32px → 16px на главной) */
   padding: 28px;
@@ -2642,15 +2769,15 @@ button.header-nav-link {
 }
 
 /* ===== Кнопки на странице клуба — как на главной (стиль preplab) =====
-   Telegram — жёлтая, как «Читать»; «Поделиться» — чёрная, как «Кликну
-   сюда». Та же база: height 48, radius 8, 14/500/-0.02em, gap под
-   иконку, transition и hover-правила — дословно с лэндинга. */
+   Та же база: height 48, radius 8, 14/500/-0.02em, gap под иконку,
+   transition и hover-правила — дословно с лэндинга. */
 .detail-card .base-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   height: 48px;
+  min-width: 180px;
   padding: 12px 24px;
   border-radius: 8px;
   border: none;
@@ -2665,16 +2792,8 @@ button.header-nav-link {
     transform 0.18s ease;
 }
 
-/* Telegram — жёлтая (#FFE266 на #191919), как «Читать» на главной. */
+/* Telegram — тёмная (#191919), как «Кликну сюда» на главной. */
 .detail-card .base-btn--primary {
-  background: #ffe266;
-  color: #191919;
-  border: none;
-  box-shadow: none;
-}
-
-/* «Поделиться» — чёрная (#191919), как «Кликну сюда» на главной. */
-.detail-card .share-btn {
   background: #191919;
   color: #ffffff;
   border: none;
@@ -2683,15 +2802,6 @@ button.header-nav-link {
 
 @media (hover: hover) and (pointer: fine) {
   .detail-card .base-btn--primary:hover:not(:disabled) {
-    background: #ffe266;
-    border-color: transparent;
-    color: #191919;
-    box-shadow: none;
-    filter: brightness(0.96);
-    transform: translateY(-1px);
-  }
-
-  .detail-card .share-btn:hover:not(:disabled) {
     background: #2e2e2e;
     border-color: transparent;
     color: #ffffff;
@@ -2704,15 +2814,6 @@ button.header-nav-link {
 /* Базовый :active .base-btn--primary (brightness 0.92) гасим —
    на preplab для кнопок :active не описан. */
 .detail-card .base-btn--primary:active:not(:disabled) {
-  background: #ffe266;
-  border-color: transparent;
-  color: #191919;
-  box-shadow: none;
-  filter: none;
-  transform: none;
-}
-
-.detail-card .share-btn:active:not(:disabled) {
   background: #191919;
   border-color: transparent;
   color: #ffffff;
@@ -2860,160 +2961,125 @@ button.header-nav-link {
 .card-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
 }
 
-/* Участие в клубе: основная кнопка — брендовая, «Покинуть» — спокойная
-   outline, чтобы действие не выглядело разрушительным. */
+/* Участие в клубе: основная кнопка — жёлтая, как «Читать» на главной;
+   «Покинуть» — как «Выйти из аккаунта» в профиле: тихая outline-
+   поверхность, при наведении красная, чтобы действие читалось как
+   выход, а не как разрушение. */
 .detail-card .join-btn {
-  background: var(--color-brand);
-  color: #ffffff;
+  background: #ffe266;
+  color: #191919;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .detail-card .join-btn:hover:not(:disabled) {
-    background: var(--color-brand);
-    color: #ffffff;
-    filter: brightness(1.08);
+    background: #ffe266;
+    border-color: transparent;
+    color: #191919;
+    box-shadow: none;
+    filter: brightness(0.96);
     transform: translateY(-1px);
-  }
-
-  .detail-card .join-btn:active:not(:disabled) {
-    filter: brightness(0.94);
-    transform: none;
   }
 }
 
+.detail-card .join-btn:active:not(:disabled) {
+  background: #ffe266;
+  border-color: transparent;
+  color: #191919;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+}
+
 .detail-card .leave-btn {
-  background: transparent;
-  color: var(--color-text-secondary);
+  height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--color-stroke-subtle);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.detail-card .leave-btn svg {
+  flex-shrink: 0;
+  opacity: 0.8;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .detail-card .leave-btn:hover:not(:disabled) {
-    background: var(--color-brand-soft);
-    border-color: var(--color-brand);
-    color: var(--color-brand);
+    background: var(--color-error-soft);
+    border-color: rgba(224, 83, 83, 0.28);
+    color: var(--color-error);
   }
 }
 
-.join-action {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* Info-иконка рядом с «Присоединиться»: отдельная кнопка, чтобы клик по
-   ней не присоединял к клубу. Подсказка открывается наведением, фокусом
-   с клавиатуры и тапом. */
-.join-info {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition:
-    color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .join-info:hover {
-    background: var(--color-brand-soft);
-    color: var(--color-brand);
-  }
-}
-
-.join-tip {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 10px);
-  z-index: 2;
-  width: 280px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #1d1e20;
-  color: #ffffff;
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.35;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(4px);
-  transition:
-    opacity var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
-}
-
-.join-tip::after {
-  content: '';
-  position: absolute;
-  left: 24px;
-  top: 100%;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 6px solid #1d1e20;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .join-info:hover + .join-tip {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.join-info:focus-visible + .join-tip,
-.join-tip.is-open {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Подсказка и подъём кнопки — декоративное движение: при reduced-motion
-   остаётся только смена прозрачности. */
+/* Подъём кнопки — декоративное движение: при reduced-motion оставляем
+   только смену цвета. */
 @media (prefers-reduced-motion: reduce) {
-  .join-tip,
-  .join-tip.is-open {
-    transform: none;
-    transition: opacity var(--duration-fast) var(--ease-out);
-  }
-
-  .detail-card .join-btn:hover:not(:disabled) {
+  .detail-card .join-btn:hover:not(:disabled),
+  .detail-card .base-btn--primary:hover:not(:disabled) {
     transform: none;
   }
 }
 
-@media (max-width: 768px) {
-  .join-action {
-    width: 100%;
-  }
-
-  .join-action .join-btn {
-    flex: 1;
-  }
-}
-
-/* ===== Share (кнопка «Поделиться» на странице клуба) ===== */
+/* ===== Share («Поделиться» в шапке карточки клуба) =====
+   Не кнопка: тихая ссылка-пилюля, как «Назад» в том же ряду. */
 .share {
   position: relative;
   display: inline-flex;
+  flex-shrink: 0;
+}
+
+.share-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: -8px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .share-link:hover {
+    background: var(--color-stroke-subtle);
+    color: var(--color-text);
+  }
+}
+
+.share-link:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 /* Панель повторяет дизайн .header-panel: те же радиус, отступы,
    тень и hover пунктов (stroke-subtle), чтобы выпадающие списки
-   сайта выглядели одинаково. */
+   сайта выглядели одинаково. Открывается вправо под ссылкой. */
 .share-panel {
   position: absolute;
-  top: calc(100% + 12px);
-  left: 0;
+  top: calc(100% + 8px);
+  right: 0;
   z-index: 50;
   min-width: 232px;
   padding: 8px;
@@ -3073,6 +3139,16 @@ button.header-nav-link {
   flex-shrink: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .share-panel,
+  .share-panel.is-open {
+    transform: none;
+    transition:
+      opacity 160ms ease,
+      visibility 160ms;
+  }
+}
+
 @media (max-width: 768px) {
   .detail-page {
     gap: 20px;
@@ -3104,6 +3180,7 @@ button.header-nav-link {
 
   .card-actions {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .detail-card .card-desc {
@@ -3113,46 +3190,69 @@ button.header-nav-link {
   .desc-more {
     font-size: 14px;
   }
-
-  .share {
-    width: 100%;
-  }
-
-  .share-btn {
-    width: 100%;
-  }
-
-  .share-panel {
-    left: 0;
-    right: 0;
-    min-width: 0;
-  }
 }
 
 /* ===== Отзывы (ClubReviews) =====
-   Без border-top: раздел уже отделён .card-divider под кнопками действий. */
+   Раздел живёт внутри белой карточки клуба: отзывы идут списком
+   без собственного фона, разделяются только отступами. */
 .reviews {
-  margin-top: 32px;
-  padding-top: 32px;
+  margin-top: 8px;
+  padding-top: 20px;
 }
 
 .reviews-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
+  align-items: flex-start;
+  margin-bottom: 20px;
   gap: 16px;
   flex-wrap: wrap;
 }
 
+.reviews-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
 .reviews-title {
+  margin: 0;
   font-family: var(--font-heading);
   font-size: 24px;
   font-weight: 500;
+  line-height: 1.15;
   color: var(--color-text);
 }
 
-/* Кнопка «Добавить отзыв» — стиль пункта шапки (.header-nav-link),
+.reviews-score {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+  flex-wrap: wrap;
+}
+
+.reviews-score-value {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.reviews-score-stars {
+  color: var(--color-brand);
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  line-height: 1;
+}
+
+/* Кнопка «Оставить отзыв» — 1-в-1 с пунктом шапки (.header-nav-link),
    только не сжимается в ряду с заголовком. */
 .reviews-add {
   flex-shrink: 0;
@@ -3161,109 +3261,269 @@ button.header-nav-link {
 .reviews-list {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
 }
 
 .review-card {
-  background: var(--color-surface);
-  border-radius: 24px;
-  padding: 24px;
+  padding: 20px 22px;
+  border-radius: 16px;
 }
 
 .review-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 16px;
-  gap: 12px;
+  margin-bottom: 14px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
 .reviewer {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
 }
 
-.reviewer-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--color-brand);
-  color: #ffffff;
+.reviewer-copy {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 600;
-  text-transform: uppercase;
-  flex-shrink: 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .reviewer-name {
-  font-size: 16px;
-  font-weight: 500;
   font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
 .review-meta {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 10px;
-  flex-shrink: 0;
+  min-height: 36px;
 }
 
 .stars {
   color: var(--color-brand);
-  font-size: 18px;
+  font-size: 16px;
+  line-height: 1;
   letter-spacing: 2px;
 }
 
 .pages-badge {
-  padding: 6px 14px;
-  background: var(--color-bg);
-  border-radius: 30px;
-  font-size: 13px;
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.pages-badge svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
 }
 
 .review-text {
+  margin: 0;
+  font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--color-text);
   white-space: pre-line;
-  margin-bottom: 16px;
+  overflow-wrap: anywhere;
 }
 
+/* Подвал своего отзыва — без разделителя: метка-чип и кнопки
+   читаются как отдельная строка действий внутри карточки. */
 .review-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding-top: 16px;
-  border-top: 1px solid var(--color-stroke-subtle);
+  margin-top: 14px;
 }
 
 .review-date {
+  font-family: var(--font-body);
   font-size: 13px;
+  line-height: 1.4;
   color: var(--color-text-secondary);
 }
 
-.empty {
+/* Пустое состояние и ошибка загрузки */
+.reviews-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 24px;
+  border-radius: 16px;
+  background: var(--color-bg);
   text-align: center;
+}
+
+.reviews-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.reviews-state-icon--error {
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.reviews-state-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--color-text);
+}
+
+.reviews-state-text {
+  max-width: 420px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--color-text-secondary);
-  font-size: 15px;
-  padding: 40px 24px;
-  background: var(--color-surface);
-  border-radius: 24px;
+}
+
+.reviews-state-action {
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-brand);
+  cursor: pointer;
+}
+
+.reviews-state-action:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Скелетоны загрузки */
+.reviews-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  border-radius: 16px;
+}
+
+.skeleton-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.skeleton-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.skeleton-name {
+  width: 140px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+.skeleton-stars {
+  width: 96px;
+  height: 12px;
+  margin-left: auto;
+  border-radius: 6px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.skeleton-line--short {
+  width: 60%;
+}
+
+.skeleton-avatar,
+.skeleton-name,
+.skeleton-stars,
+.skeleton-line {
+  background: rgba(26, 28, 43, 0.08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-avatar,
+  .skeleton-name,
+  .skeleton-stars,
+  .skeleton-line {
+    animation: review-skeleton-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes review-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 @media (max-width: 600px) {
+  .reviews-title {
+    font-size: 22px;
+  }
+
   .review-head {
     flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
+  }
+
+  .review-meta {
+    min-height: 0;
+  }
+
+  .review-card {
+    padding: 18px;
+    border-radius: 14px;
   }
 }
 
@@ -3640,6 +3900,27 @@ main.main--landing {
   .main--landing .header {
     width: calc(100% + 24px);
     margin-inline: -12px;
+  }
+}
+
+/* Крошки в каталоге на главной держим на том же расстоянии от шапки,
+   что и на странице клуба. Там воздух даёт padding-top у main
+   (24 / 16 / 12px) плюс margin-top мобильных крошек (4px) — итого
+   24 / 20 / 16px. На главной main без отступа, а вторая шапка стоит
+   внутри #catalog, поэтому отступ задаём крошкам явно. */
+.main--landing #catalog .clubs-content .breadcrumbs-nav {
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .main--landing #catalog .clubs-content .breadcrumbs-nav {
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main--landing #catalog .clubs-content .breadcrumbs-nav {
+    margin-top: 16px;
   }
 }
 
@@ -4393,7 +4674,7 @@ main.main--landing {
 }
 
 /* «Избранное» включено (aria-pressed=true) — закладка брендом и залита,
-   как у .chip--fav.chip--active. */
+   как у .favorites-toggle.is-active. */
 .bnav-btn[aria-pressed='true'] {
   color: var(--color-brand);
 }
@@ -4555,7 +4836,7 @@ main.main--auth {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
+  gap: 28px;
   padding: clamp(28px, 4vw, 48px);
   background: var(--color-surface);
 }
@@ -4568,10 +4849,10 @@ main.main--auth {
 
 .auth-title {
   font-family: var(--font-heading);
-  font-size: clamp(28px, 3vw, 36px);
+  font-size: clamp(30px, 3vw, 38px);
   font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   color: var(--color-text);
 }
 
@@ -4581,24 +4862,24 @@ main.main--auth {
   gap: 4px;
   padding: 4px;
   background: var(--color-bg);
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .auth-tab {
-  height: 44px;
+  height: 46px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--color-text-secondary);
   cursor: pointer;
   transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease;
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .auth-tab.is-active {
@@ -4607,45 +4888,30 @@ main.main--auth {
   box-shadow: var(--shadow-sm);
 }
 
-.auth-method-switch {
-  display: flex;
-  gap: 20px;
-  padding: 0;
-  background: none;
-  border-bottom: 1px solid var(--color-stroke-subtle);
-}
-
-.auth-method {
-  position: relative;
-  flex: 0 0 auto;
-  height: 36px;
-  padding: 0;
+.auth-method-link {
+  align-self: center;
+  margin-top: 2px;
+  padding: 6px 4px;
   border: 0;
-  border-radius: 0;
   background: transparent;
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-text-muted);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
   cursor: pointer;
-  transition: color 150ms ease;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(26, 28, 43, 0.24);
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
 }
 
-.auth-method.is-active {
-  background: none;
-  color: var(--color-text);
-  box-shadow: none;
-}
-
-.auth-method.is-active::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-ink);
+.auth-method-link:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .auth-form {
@@ -4657,7 +4923,7 @@ main.main--auth {
 .auth-field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -4671,7 +4937,7 @@ main.main--auth {
 }
 
 .auth-field-required {
-  color: var(--color-brand);
+  color: var(--color-text-muted);
 }
 
 .auth-field-control {
@@ -4684,44 +4950,61 @@ main.main--auth {
   width: 100%;
   height: 52px;
   padding: 0 16px;
-  /* Граница поля — не декор: у неё должен быть контраст 3:1 к фону. */
-  border: 1px solid #8c8c8c;
+  /* Поле — серая поверхность того же языка, что дорожка переключателя:
+     без рамки, с белой заливкой и тёмным фокус-кольцом. transparent
+     border оставлен для forced-colors. */
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: var(--color-surface);
+  background: var(--color-bg);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.3;
   color: var(--color-text);
   transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .auth-input::placeholder {
-  color: var(--color-text-muted);
+  color: #6e6e78;
 }
 
 .auth-input:focus {
   outline: none;
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 4px var(--color-brand-soft);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1.5px var(--color-ink);
+}
+
+.auth-input:disabled {
+  background: #f7f7f9;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
 .auth-field--invalid .auth-input {
-  border-color: var(--color-error);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1.5px var(--color-error);
+}
+
+.auth-field--invalid .auth-input:focus {
+  box-shadow: 0 0 0 1.5px var(--color-error);
+}
+
+.auth-field--invalid .auth-input:hover:not(:focus) {
+  background: var(--color-surface);
 }
 
 .auth-input--with-toggle {
-  padding-right: 54px;
+  padding-right: 56px;
 }
 
 .auth-field-toggle {
   position: absolute;
-  right: 6px;
+  right: 4px;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -4754,7 +5037,7 @@ main.main--auth {
   font-family: var(--font-body);
   font-size: 12px;
   line-height: 1.4;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .auth-submit {
@@ -4762,12 +5045,15 @@ main.main--auth {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 48px;
+  height: 52px;
+  margin-top: 12px;
   padding: 12px 24px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: #ffe266;
   font-family: var(--font-body);
+  /* Шрифт как у кнопок на главной (.landing-actions .base-btn):
+     14/500, line-height 24, letter-spacing -0.02em. */
   font-size: 14px;
   font-weight: 500;
   line-height: 24px;
@@ -4779,11 +5065,6 @@ main.main--auth {
     background-color 0.18s ease,
     filter 0.18s ease,
     transform 0.18s ease;
-}
-
-.auth-submit--secondary {
-  background: var(--color-ink);
-  color: #ffffff;
 }
 
 .auth-submit:disabled {
@@ -4798,11 +5079,6 @@ main.main--auth {
   border-top-color: var(--color-ink);
   border-radius: 50%;
   animation: auth-spin 700ms linear infinite;
-}
-
-.auth-submit--secondary .auth-spinner {
-  border-color: rgba(255, 255, 255, 0.25);
-  border-top-color: #ffffff;
 }
 
 .auth-alert {
@@ -4824,40 +5100,130 @@ main.main--auth {
   color: var(--color-error);
 }
 
+/* Экран подтверждения — самостоятельное состояние карточки: заголовок
+   .auth-title, адрес в карточке письма и действия формы. Шапку и табы
+   входа в этот момент скрывают LoginPanel/AuthModal. */
 .auth-success {
   display: flex;
-  gap: 14px;
-  padding: 18px;
-  border: 1px solid rgba(66, 207, 113, 0.18);
-  border-radius: 16px;
-  background: rgba(66, 207, 113, 0.08);
+  flex-direction: column;
+  gap: 28px;
+  animation: auth-enter 300ms var(--ease-out) both;
 }
 
-.auth-success-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--color-surface);
-  color: var(--color-success);
+.auth-success-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.auth-success-title {
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.2;
-  color: var(--color-text);
+/* Заголовок получает фокус программно (tabindex="-1") — кольцо вокруг
+   него читается как баг, а Tab до него не доходит. */
+.auth-success .auth-title:focus {
+  outline: none;
 }
 
 .auth-success-text {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+/* Адрес — крупнее тела, ink и medium: главный объект экрана.
+   overflow-wrap спасает длинный email от вылета за карточку. */
+.auth-success-email {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.auth-success-note {
   margin-top: 4px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+/* Адрес — главный объект экрана. Срок жизни ссылки и смена адреса
+   собраны в тихую строку под волосяной линией: без карточки и иконки,
+   только типографика и воздух. */
+.auth-success-address {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.auth-success-mail-label {
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.5;
   color: var(--color-text-secondary);
+}
+
+.auth-success-address .auth-success-email {
+  margin-top: 4px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.auth-success-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.auth-success-expiry {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.auth-success-edit {
+  margin-left: auto;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(26, 28, 43, 0.24);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
+}
+
+.auth-success-edit:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.auth-success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.auth-success-actions .auth-submit {
+  margin-top: 0;
 }
 
 .auth-mfa-head {
@@ -4897,8 +5263,7 @@ main.main--auth {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .auth-tab:hover:not(.is-active),
-  .auth-method:hover:not(.is-active) {
+  .auth-tab:hover:not(.is-active) {
     color: var(--color-text);
   }
 
@@ -4907,8 +5272,18 @@ main.main--auth {
     color: var(--color-text);
   }
 
-  .auth-input:hover:not(:focus) {
-    border-color: #6f6f76;
+  .auth-input:hover:not(:focus):not(:disabled) {
+    background: #ececef;
+  }
+
+  .auth-method-link:hover:not(:disabled) {
+    color: var(--color-text);
+    text-decoration-color: currentColor;
+  }
+
+  .auth-success-edit:hover:not(:disabled) {
+    color: var(--color-text);
+    text-decoration-color: currentColor;
   }
 
   .auth-submit:hover:not(:disabled) {
@@ -4916,14 +5291,6 @@ main.main--auth {
     color: var(--color-ink);
     box-shadow: none;
     filter: brightness(0.96);
-    transform: translateY(-1px);
-  }
-
-  .auth-submit--secondary:hover:not(:disabled) {
-    background: #2e2e2e;
-    color: #ffffff;
-    box-shadow: none;
-    filter: none;
     transform: translateY(-1px);
   }
 }
@@ -4936,21 +5303,23 @@ main.main--auth {
   transform: none;
 }
 
-.auth-submit--secondary:active:not(:disabled) {
-  background: var(--color-ink);
-  color: #ffffff;
+@media (prefers-reduced-motion: no-preference) {
+  .auth-submit:active:not(:disabled) {
+    transform: scale(0.96);
+    transition-duration: 150ms;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-submit:hover:not(:disabled),
-  .auth-submit--secondary:hover:not(:disabled) {
+  .auth-submit:hover:not(:disabled) {
     transform: none;
   }
 }
 
 .auth-submit:focus-visible,
 .auth-tab:focus-visible,
-.auth-method:focus-visible,
+.auth-method-link:focus-visible,
+.auth-success-edit:focus-visible,
 .auth-field-toggle:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
@@ -5025,6 +5394,10 @@ main.main--auth {
     animation: none;
   }
 
+  .auth-success {
+    animation: none;
+  }
+
   .auth-spinner {
     animation: none;
   }
@@ -5059,52 +5432,115 @@ main.main--auth {
 }
 
 /* ===== Профиль =====
-   Страница повторяет каркас входа (.auth-shell): тёмная панель с
-   сеткой и аватаром слева, карточка с данными справа. Внутри — либо
-   просмотр, либо форма редактирования на тех же полях .auth-input. */
-.profile-shell {
-  min-height: 620px;
-}
-
-.profile-visual {
-  position: relative;
-  z-index: 1;
+   Светлая страница в языке платформы: компактный белый хиро с аватаркой-
+   плиткой, ниже — две равные по высоте карточки с одинаковой анатомией
+   строк. Цвет — только статус и деструктивное действие. */
+.profile-page {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Крошки отделяем от хиро как в каталоге: там 8px gap + 20px margin у крошек.
+   На мобиле оставляем общий ритм 8px, как у .clubs-content. */
+@media (min-width: 769px) {
+  .profile-page > .breadcrumbs-nav {
+    margin-bottom: 12px;
+  }
+}
+
+.profile-hero,
+.profile-body {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 24px;
+  padding: clamp(24px, 3vw, 32px);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
 }
 
-.profile-avatar {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Аватарка — плитка со скруглением кнопок: жёлтая пара с «Читать»
+   на главной (#ffe266 / #191919), только крупнее. Геометрию задаёт
+   UserAvatar, здесь остаётся только место в хиро. */
+.profile-identity-copy {
+  min-width: 0;
+}
+
+.profile-title {
   font-family: var(--font-heading);
-  font-size: 40px;
+  font-size: clamp(30px, 3.6vw, 40px);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
-.profile-visual-kicker {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.profile-lead {
+.profile-handle {
+  margin-top: 6px;
   font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.4;
   color: var(--color-text-secondary);
-  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.profile-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    scale 150ms ease,
+    translate 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-edit:hover:not(:disabled) {
+    background: #2e2e2e;
+    translate: 0 -1px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-edit:active:not(:disabled) {
+    scale: 0.96;
+  }
+}
+
+.profile-edit:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
 }
 
 .profile-loading {
@@ -5117,136 +5553,500 @@ main.main--auth {
   color: var(--color-text-secondary);
 }
 
-.profile-facts {
+.profile-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.profile-side {
+  display: flex;
+  min-width: 0;
+}
+
+.profile-card {
   display: flex;
   flex-direction: column;
+  gap: 24px;
+  padding: clamp(24px, 3vw, 32px);
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+}
+
+.profile-account {
+  flex: 1;
+}
+
+.profile-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-card-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.profile-card-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-section-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+/* Личные данные — плитки «подпись над значением» в две колонки: так
+   карточка использует ширину и не растягивает одну длинную строку. */
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 28px;
+  align-content: start;
   margin: 0;
 }
 
 .profile-fact {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--color-stroke-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
 }
 
-.profile-fact:first-child {
+.profile-fact--wide {
+  grid-column: 1 / -1;
+}
+
+/* Аккаунт — компактные строки с подписью слева и значением справа. */
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.profile-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
   border-top: 1px solid var(--color-stroke-subtle);
 }
 
-.profile-fact dt {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+.profile-meta-row:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
-.profile-fact dd {
+.profile-meta-row:last-child {
+  padding-bottom: 0;
+}
+
+.profile-fact dt,
+.profile-meta dt {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.profile-meta dt {
+  white-space: nowrap;
+}
+
+.profile-fact dd,
+.profile-meta dd {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.45;
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
-.profile-actions {
+.profile-meta dd {
+  text-align: right;
+}
+
+.profile-value-missing {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.profile-fact-empty {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.profile-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.profile-inline-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    scale 150ms ease;
 }
 
-.profile-form-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 4px;
+@media (hover: hover) and (pointer: fine) {
+  .profile-inline-action:hover {
+    background: #e8e8ec;
+  }
 }
 
-.profile-save {
-  flex: 1 1 auto;
+@media (prefers-reduced-motion: no-preference) {
+  .profile-inline-action:active {
+    scale: 0.96;
+  }
 }
 
-.profile-cancel,
+.profile-inline-action:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Выход — тихое действие в шапке карточки: не добавляет лишнюю строку
+   и не мешает карточкам быть равными по высоте. */
 .profile-logout {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 20px;
-  border: 1px solid var(--color-stroke-subtle);
-  border-radius: 8px;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 32px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
   background: transparent;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 24px;
-  letter-spacing: -0.02em;
+  line-height: 1;
   color: var(--color-text-secondary);
   cursor: pointer;
   transition:
     background-color 150ms ease,
-    border-color 150ms ease,
     color 150ms ease;
 }
 
-.profile-cancel:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .profile-cancel:hover:not(:disabled),
   .profile-logout:hover {
-    border-color: var(--color-text-muted);
-    background: var(--color-stroke-subtle);
-    color: var(--color-text);
+    background: var(--color-error-soft);
+    color: var(--color-error);
   }
 }
 
-.profile-cancel:focus-visible,
 .profile-logout:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
-@media (max-width: 600px) {
-  .profile-shell {
-    min-height: 0;
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.profile-form-wide {
+  grid-column: 1 / -1;
+}
+
+.profile-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    opacity 150ms ease,
+    scale 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-save:hover:not(:disabled) {
+    background: #2e2e2e;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-save:active:not(:disabled) {
+    scale: 0.96;
+  }
+}
+
+.profile-save:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.profile-save:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.profile-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-bg);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    scale 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-cancel:hover:not(:disabled) {
+    background: #e8e8ec;
+    color: var(--color-text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-cancel:active:not(:disabled) {
+    scale: 0.96;
+  }
+}
+
+.profile-cancel:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.profile-cancel:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Переключение «просмотр ↔ редактирование»: короткий сдвиг, у выхода
+   короче, чем у входа. При reduced motion остаётся мгновенная смена. */
+.profile-swap-enter-active {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+.profile-swap-leave-active {
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+.profile-swap-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.profile-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@keyframes profile-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.profile-hero,
+.profile-card {
+  animation: profile-rise 380ms var(--ease-out) both;
+}
+
+.profile-body > .profile-card {
+  animation-delay: 80ms;
+}
+
+.profile-side .profile-card {
+  animation-delay: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-hero,
+  .profile-card {
+    animation: none;
   }
 
-  .profile-visual {
-    gap: 18px;
+  .profile-swap-enter-active,
+  .profile-swap-leave-active {
+    transition: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .profile-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .profile-hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 24px;
+    border-radius: var(--radius-lg);
   }
 
-  .profile-avatar {
-    width: 72px;
-    height: 72px;
+  .profile-identity {
+    gap: 16px;
+  }
+
+  .profile-title {
     font-size: 30px;
   }
 
-  .profile-fact {
+  .profile-edit {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .profile-page {
+    gap: 8px;
+  }
+
+  .profile-card {
+    padding: 20px;
+    border-radius: var(--radius-lg);
+  }
+
+  .profile-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .profile-section-title {
+    font-size: 21px;
+  }
+
+  .profile-form-grid {
     grid-template-columns: 1fr;
-    gap: 2px;
-    padding: 12px 0;
+  }
+
+  .profile-form-wide {
+    grid-column: auto;
   }
 
   .profile-form-actions {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .profile-save,
   .profile-cancel {
     width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-facts {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .profile-fact--wide {
+    grid-column: auto;
+  }
+
+  .profile-meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 0;
+  }
+
+  .profile-meta dd {
+    text-align: left;
+  }
+
+  .profile-fact dt,
+  .profile-meta dt {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-edit {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-hero {
+    padding: 18px;
+  }
+
+  .profile-title {
+    font-size: 26px;
+  }
+
+  .profile-logout {
+    padding: 0 8px;
   }
 }
