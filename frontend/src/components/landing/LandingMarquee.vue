@@ -3,7 +3,7 @@ const ITEMS = 10
 </script>
 
 <template>
-  <div class="landing-marquee" data-testid="marquee">
+  <div class="landing-marquee" data-testid="landing-marquee-section">
     <div v-for="row in 2" :key="row" class="landing-marquee__row">
       <div class="landing-marquee__track">
         <ul

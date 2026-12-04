@@ -75,8 +75,8 @@ function submit(): void {
 </script>
 
 <template>
-  <form class="auth-form" novalidate @submit.prevent="submit">
-    <p v-if="error" class="auth-alert" role="alert" data-testid="register-error">
+  <form class="auth-form" novalidate data-testid="register-form" @submit.prevent="submit">
+    <p v-if="error" class="auth-alert" role="alert" data-testid="register-error-text">
       <svg
         width="18"
         height="18"
@@ -139,7 +139,7 @@ function submit(): void {
       class="auth-submit"
       :disabled="pending"
       :aria-busy="pending ? 'true' : 'false'"
-      data-testid="register-submit"
+      data-testid="register-submit-button"
     >
       <span v-if="pending" class="auth-spinner" aria-hidden="true"></span>
       {{ submitLabel }}

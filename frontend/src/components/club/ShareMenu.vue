@@ -97,7 +97,7 @@ onUnmounted(() => {
       Поделиться
     </button>
 
-    <div class="share-panel" :class="{ 'is-open': open }" role="menu">
+    <div class="share-panel" :class="{ 'is-open': open }" role="menu" data-testid="share-menu">
       <a
         class="share-item"
         :href="telegramHref"

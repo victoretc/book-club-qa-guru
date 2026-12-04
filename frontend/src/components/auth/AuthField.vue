@@ -71,6 +71,7 @@ const describedBy = computed(() => {
         class="auth-field-toggle"
         :aria-label="revealed ? 'Скрыть пароль' : 'Показать пароль'"
         :aria-pressed="revealed ? 'true' : 'false'"
+        :data-testid="testid ? `${testid}-visibility-button` : undefined"
         :disabled="disabled"
         @click="revealed = !revealed"
       >
@@ -111,9 +112,22 @@ const describedBy = computed(() => {
       </button>
     </div>
 
-    <p v-if="error" :id="`${id}-error`" class="auth-field-error" role="alert">
+    <p
+      v-if="error"
+      :id="`${id}-error`"
+      class="auth-field-error"
+      role="alert"
+      :data-testid="testid ? `${testid}-error-text` : undefined"
+    >
       {{ error }}
     </p>
-    <p v-else-if="hint" :id="`${id}-hint`" class="auth-field-hint">{{ hint }}</p>
+    <p
+      v-else-if="hint"
+      :id="`${id}-hint`"
+      class="auth-field-hint"
+      :data-testid="testid ? `${testid}-hint-text` : undefined"
+    >
+      {{ hint }}
+    </p>
   </div>
 </template>

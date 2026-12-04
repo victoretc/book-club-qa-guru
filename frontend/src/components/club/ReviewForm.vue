@@ -68,7 +68,7 @@ function onSubmit(): void {
 
 <template>
   <form class="review-form" novalidate data-testid="review-form" @submit.prevent="onSubmit">
-    <div v-if="error" class="review-form-banner" role="alert" data-testid="review-form-error">
+    <div v-if="error" class="review-form-banner" role="alert" data-testid="review-form-error-text">
       {{ error }}
     </div>
 
@@ -84,7 +84,7 @@ function onSubmit(): void {
             :class="{ 'is-active': star <= values.rating }"
             :aria-label="`${star} из 5`"
             :aria-pressed="values.rating === star ? 'true' : 'false'"
-            :data-testid="`rating-star-${star}`"
+            :data-testid="`rating-star-on-row-${star - 1}-button`"
             @click="setRating(star)"
           >
             <StarIcon :size="22" :filled="star <= values.rating" />
@@ -108,6 +108,7 @@ function onSubmit(): void {
         class="form-input"
         type="text"
         name="read_pages"
+        data-testid="review-pages-input"
         inputmode="numeric"
         autocomplete="off"
         maxlength="6"
@@ -133,6 +134,7 @@ function onSubmit(): void {
         v-model="values.text"
         class="form-textarea"
         name="text"
+        data-testid="review-text-textarea"
         rows="5"
         :maxlength="REVIEW_LIMITS.text"
         placeholder="Что понравилось, что зацепило, кому стоит читать."

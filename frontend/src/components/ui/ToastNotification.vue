@@ -14,7 +14,7 @@ const isError = computed(() => variant.value === 'error')
     :class="[{ 'is-visible': visible }, `fav-toast--${variant}`]"
     :role="isError ? 'alert' : 'status'"
     :aria-live="isError ? 'assertive' : 'polite'"
-    data-testid="toast"
+    data-testid="toast-notification"
     @click="hide"
   >
     <span class="fav-toast-icon-wrap" aria-hidden="true">

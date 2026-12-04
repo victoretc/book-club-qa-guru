@@ -234,7 +234,7 @@ async function onLeave(): Promise<void> {
             <div class="card-head">
               <h1 class="card-title">Не удалось загрузить клуб</h1>
             </div>
-            <p class="card-desc" role="alert">{{ error }}</p>
+            <p class="card-desc" role="alert" data-testid="club-error-text">{{ error }}</p>
             <button
               type="button"
               class="base-btn base-btn--brand-outline"
@@ -245,7 +245,9 @@ async function onLeave(): Promise<void> {
             </button>
           </template>
 
-          <p v-else-if="loading" class="card-desc">Загружаем клуб…</p>
+          <p v-else-if="loading" class="card-desc" data-testid="club-loading-text">
+            Загружаем клуб…
+          </p>
         </div>
       </div>
     </div>

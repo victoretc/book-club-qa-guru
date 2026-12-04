@@ -117,7 +117,7 @@ onUnmounted(() => {
               class="modal-close"
               aria-label="Закрыть"
               :disabled="saving"
-              data-testid="avatar-modal-close"
+              data-testid="avatar-modal-close-button"
               @click="requestClose"
             >
               <svg
@@ -152,7 +152,12 @@ onUnmounted(() => {
             />
           </div>
 
-          <p v-if="error" class="auth-alert avatar-modal-error" role="alert">
+          <p
+            v-if="error"
+            class="auth-alert avatar-modal-error"
+            role="alert"
+            data-testid="avatar-modal-error-text"
+          >
             <svg
               width="16"
               height="16"
@@ -176,7 +181,7 @@ onUnmounted(() => {
               type="button"
               class="avatar-modal-cancel"
               :disabled="saving"
-              data-testid="avatar-modal-cancel"
+              data-testid="avatar-modal-cancel-button"
               @click="requestClose"
             >
               Отмена
@@ -186,7 +191,7 @@ onUnmounted(() => {
               class="avatar-modal-save"
               :disabled="saving"
               :aria-busy="saving ? 'true' : 'false'"
-              data-testid="avatar-modal-save"
+              data-testid="avatar-modal-save-button"
               @click="confirm"
             >
               <span v-if="saving" class="auth-spinner" aria-hidden="true"></span>

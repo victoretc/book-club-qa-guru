@@ -6,10 +6,14 @@ import UserAvatar from '@/components/profile/UserAvatar.vue'
 import type { Review } from '@/types/api'
 import { formatReviewDate, reviewerInitial } from '@/utils/review'
 
-const props = defineProps<{
-  review: Review
-  canManage?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    review: Review
+    canManage?: boolean
+    index?: number
+  }>(),
+  { index: 0 },
+)
 
 const emit = defineEmits<{ edit: []; delete: [] }>()
 
@@ -72,21 +76,27 @@ onUnmounted(() => resizeObserver?.disconnect())
 </script>
 
 <template>
-  <article class="review-card" data-testid="review-card">
+  <article class="review-card" :data-testid="`review-card-on-row-${index}-article`">
     <header class="review-head">
       <div class="reviewer">
         <UserAvatar :src="review.reviewer_avatar_url" :initials="initial" size="md" />
         <span class="reviewer-copy">
-          <span class="reviewer-name" data-testid="review-author">
+          <span class="reviewer-name" :data-testid="`review-author-on-row-${index}-text`">
             {{ review.reviewer_name }}
           </span>
-          <span class="review-date"> {{ date }}<template v-if="edited"> · изменён</template> </span>
+          <span class="review-date" :data-testid="`review-date-on-row-${index}-text`">
+            {{ date }}<template v-if="edited"> · изменён</template>
+          </span>
         </span>
       </div>
 
       <div class="review-meta">
-        <StarRating :rating="review.rating" :label="`Оценка ${review.rating} из 5`" />
-        <span class="pages-badge">
+        <StarRating
+          :rating="review.rating"
+          :label="`Оценка ${review.rating} из 5`"
+          :data-testid="`review-rating-on-row-${index}-stars`"
+        />
+        <span class="pages-badge" :data-testid="`review-pages-on-row-${index}-text`">
           <svg
             width="14"
             height="14"
@@ -111,7 +121,7 @@ onUnmounted(() => resizeObserver?.disconnect())
       ref="reviewText"
       class="review-text"
       :class="{ 'review-text--clamped': !expanded }"
-      data-testid="review-text"
+      :data-testid="`review-body-on-row-${index}-text`"
     >
       {{ review.text }}
     </p>
@@ -122,7 +132,7 @@ onUnmounted(() => resizeObserver?.disconnect())
       class="review-more"
       :aria-expanded="expanded ? 'true' : 'false'"
       :aria-controls="textId"
-      data-testid="review-more-button"
+      :data-testid="`review-more-on-row-${index}-button`"
       @click="toggleExpanded"
     >
       {{ expanded ? 'Свернуть' : 'Читать ещё' }}
@@ -150,7 +160,7 @@ onUnmounted(() => resizeObserver?.disconnect())
           <button
             type="button"
             class="review-action review-action--danger"
-            data-testid="confirm-delete-review-button"
+            :data-testid="`confirm-delete-review-on-row-${index}-button`"
             @click="confirmDelete"
           >
             Да
@@ -158,7 +168,7 @@ onUnmounted(() => resizeObserver?.disconnect())
           <button
             type="button"
             class="review-action review-action--quiet"
-            data-testid="cancel-delete-review-button"
+            :data-testid="`cancel-delete-review-on-row-${index}-button`"
             @click="cancelDelete"
           >
             Отмена
@@ -168,7 +178,7 @@ onUnmounted(() => resizeObserver?.disconnect())
           <button
             type="button"
             class="review-action"
-            data-testid="edit-review-button"
+            :data-testid="`edit-review-on-row-${index}-button`"
             @click="emit('edit')"
           >
             <svg
@@ -190,7 +200,7 @@ onUnmounted(() => resizeObserver?.disconnect())
           <button
             type="button"
             class="review-action review-action--danger"
-            data-testid="delete-review-button"
+            :data-testid="`delete-review-on-row-${index}-button`"
             @click="startDelete"
           >
             <svg

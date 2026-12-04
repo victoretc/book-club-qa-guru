@@ -158,7 +158,7 @@ onUnmounted(() => {
           :to="{ name: 'profile' }"
           class="header-user"
           :title="auth.displayName"
-          data-testid="header-profile-link"
+          :data-testid="`${testPrefix}-profile-link`"
         >
           <UserAvatar
             :src="auth.user?.avatar_url"
@@ -166,7 +166,7 @@ onUnmounted(() => {
             size="sm"
             class="header-avatar"
           />
-          <span class="header-user-name" :data-testid="`${testPrefix}-user-name`">
+          <span class="header-user-name" :data-testid="`${testPrefix}-user-name-text`">
             {{ auth.displayName }}
           </span>
         </RouterLink>
@@ -234,7 +234,7 @@ onUnmounted(() => {
           <template v-if="auth.loaded">
             <span class="header-panel-sep" aria-hidden="true"></span>
             <template v-if="auth.isAuthenticated">
-              <span class="header-panel-user" :data-testid="`${testPrefix}-menu-user`">
+              <span class="header-panel-user" :data-testid="`${testPrefix}-menu-user-text`">
                 Вы вошли как {{ auth.displayName }}
               </span>
               <RouterLink

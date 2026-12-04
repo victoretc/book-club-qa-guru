@@ -121,7 +121,7 @@ function changeMethod(method: AuthMethod): void {
 </script>
 
 <template>
-  <div v-if="isEmailSent" class="auth-success" data-testid="login-email-sent">
+  <div v-if="isEmailSent" class="auth-success" data-testid="login-email-sent-state">
     <div class="auth-success-body">
       <h2 ref="successTitle" class="auth-title" tabindex="-1">Проверьте почту</h2>
 
@@ -135,7 +135,7 @@ function changeMethod(method: AuthMethod): void {
             type="button"
             class="auth-success-edit"
             :disabled="pending"
-            data-testid="login-edit-email"
+            data-testid="login-edit-email-button"
             @click="emit('back')"
           >
             Изменить адрес
@@ -144,7 +144,7 @@ function changeMethod(method: AuthMethod): void {
       </div>
     </div>
 
-    <p v-if="error" class="auth-alert" role="alert" data-testid="login-error">
+    <p v-if="error" class="auth-alert" role="alert" data-testid="login-error-text">
       <svg
         width="18"
         height="18"
@@ -169,7 +169,7 @@ function changeMethod(method: AuthMethod): void {
         class="auth-submit"
         :disabled="pending"
         :aria-busy="pending ? 'true' : 'false'"
-        data-testid="login-resend"
+        data-testid="login-resend-button"
         @click="resend"
       >
         <span v-if="pending" class="auth-spinner" aria-hidden="true"></span>
@@ -201,7 +201,7 @@ function changeMethod(method: AuthMethod): void {
       </div>
     </div>
 
-    <p v-if="error" class="auth-alert" role="alert" data-testid="login-error">
+    <p v-if="error" class="auth-alert" role="alert" data-testid="login-error-text">
       <svg
         width="18"
         height="18"
@@ -220,7 +220,7 @@ function changeMethod(method: AuthMethod): void {
       <span>{{ error }}</span>
     </p>
 
-    <form class="auth-form" novalidate @submit.prevent="submit">
+    <form class="auth-form" novalidate data-testid="login-form" @submit.prevent="submit">
       <AuthField
         v-if="isMfa"
         id="auth-mfa-code"
@@ -269,13 +269,19 @@ function changeMethod(method: AuthMethod): void {
         class="auth-submit"
         :disabled="pending"
         :aria-busy="pending ? 'true' : 'false'"
-        data-testid="login-submit"
+        data-testid="login-submit-button"
       >
         <span v-if="pending" class="auth-spinner" aria-hidden="true"></span>
         {{ submitLabel }}
       </button>
 
-      <button v-if="isMfa" type="button" class="auth-link-button" @click="emit('fallback')">
+      <button
+        v-if="isMfa"
+        type="button"
+        class="auth-link-button"
+        data-testid="login-mfa-fallback-button"
+        @click="emit('fallback')"
+      >
         Другой способ входа
       </button>
 

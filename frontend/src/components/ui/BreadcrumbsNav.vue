@@ -5,7 +5,7 @@ withDefaults(defineProps<{ trail: Crumb[]; trailingSlash?: boolean }>(), { trail
 </script>
 
 <template>
-  <nav class="breadcrumbs-nav" aria-label="Хлебные крошки" data-testid="breadcrumbs">
+  <nav class="breadcrumbs-nav" aria-label="Хлебные крошки" data-testid="breadcrumbs-nav">
     <div class="breadcrumbs-nav__trail">
       <template v-for="(crumb, index) in trail" :key="crumb.label">
         <RouterLink

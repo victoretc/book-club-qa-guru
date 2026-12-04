@@ -86,7 +86,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
           :class="{ selected: !activeSlug }"
           role="option"
           :aria-selected="!activeSlug ? 'true' : 'false'"
-          data-testid="category-option-on-row-0-link"
+          data-testid="all-categories-option-link"
           @click="setOpen(false)"
         >
           <span class="sort-option-text">все клубы</span>
@@ -100,7 +100,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
           :class="{ selected: category.slug === activeSlug }"
           role="option"
           :aria-selected="category.slug === activeSlug ? 'true' : 'false'"
-          :data-testid="`category-option-on-row-${index + 1}-link`"
+          :data-testid="`category-option-on-row-${index}-link`"
           @click="setOpen(false)"
         >
           <span class="sort-option-text">{{ category.name.toLowerCase() }}</span>

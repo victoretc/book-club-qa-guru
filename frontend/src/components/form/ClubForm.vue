@@ -81,7 +81,7 @@ async function onSubmit(): Promise<void> {
 
 <template>
   <form class="club-form" novalidate data-testid="add-book-form" @submit.prevent="onSubmit">
-    <div v-if="serverError" class="form-banner" role="alert" data-testid="form-server-error">
+    <div v-if="serverError" class="form-banner" role="alert" data-testid="form-server-error-text">
       <p class="form-banner-text">{{ serverError }}</p>
       <RouterLink
         v-if="existingSlug"
@@ -190,7 +190,7 @@ async function onSubmit(): Promise<void> {
           data-testid="description-textarea"
           rows="4"
           :maxlength="LIMITS.description"
-          placeholder="О чём книга, что читаем и как часто встречаемся."
+          placeholder="О чём книга"
           required
           :aria-invalid="errors.description ? 'true' : 'false'"
           :aria-describedby="describedBy('description')"

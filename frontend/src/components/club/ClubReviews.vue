@@ -74,10 +74,12 @@ async function onDelete(): Promise<void> {
 </script>
 
 <template>
-  <section class="reviews" aria-labelledby="club-reviews-title" data-testid="club-reviews">
+  <section class="reviews" aria-labelledby="club-reviews-title" data-testid="club-reviews-section">
     <div class="reviews-head">
       <div class="reviews-heading">
-        <h2 id="club-reviews-title" class="reviews-title">Отзывы участников</h2>
+        <h2 id="club-reviews-title" class="reviews-title" data-testid="reviews-title-text">
+          Отзывы участников
+        </h2>
         <p v-if="reviews.length" class="reviews-score" data-testid="reviews-summary">
           <span class="reviews-score-value">{{ ratingLabel(averageRating) }}</span>
           <span class="visually-hidden">из 5</span>
@@ -128,7 +130,7 @@ async function onDelete(): Promise<void> {
       </button>
     </div>
 
-    <div v-if="loading" class="reviews-loading" role="status">
+    <div v-if="loading" class="reviews-loading" role="status" data-testid="reviews-loading-state">
       <span class="visually-hidden">Загружаем отзывы…</span>
       <div v-for="index in 2" :key="index" class="review-skeleton" aria-hidden="true">
         <div class="skeleton-head">
@@ -141,7 +143,7 @@ async function onDelete(): Promise<void> {
       </div>
     </div>
 
-    <div v-else-if="error" class="reviews-state" role="alert">
+    <div v-else-if="error" class="reviews-state" role="alert" data-testid="reviews-error-state">
       <span class="reviews-state-icon reviews-state-icon--error" aria-hidden="true">
         <svg
           width="20"
@@ -170,7 +172,7 @@ async function onDelete(): Promise<void> {
       </button>
     </div>
 
-    <div v-else-if="!reviews.length" class="reviews-state" data-testid="reviews-empty">
+    <div v-else-if="!reviews.length" class="reviews-state" data-testid="reviews-empty-state">
       <span class="reviews-state-icon" aria-hidden="true">
         <svg
           width="20"
@@ -193,9 +195,10 @@ async function onDelete(): Promise<void> {
 
     <div v-else class="reviews-list" data-testid="reviews-list">
       <ReviewCard
-        v-for="review in reviews"
+        v-for="(review, index) in reviews"
         :key="review.id"
         :review="review"
+        :index="index"
         :can-manage="review.user_id === auth.user?.id"
         @edit="onEdit"
         @delete="onDelete"

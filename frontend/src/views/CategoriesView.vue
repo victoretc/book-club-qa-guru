@@ -40,9 +40,20 @@ const crumbs = computed<Crumb[]>(() => [
             </RouterLink>
           </div>
 
-          <p v-else-if="error" class="sidebar-empty" role="alert">{{ error }}</p>
-          <p v-else-if="loading" class="sidebar-empty">Загружаем категории…</p>
-          <p v-else class="sidebar-empty">Категории появятся позже</p>
+          <p
+            v-else-if="error"
+            class="sidebar-empty"
+            role="alert"
+            data-testid="categories-error-text"
+          >
+            {{ error }}
+          </p>
+          <p v-else-if="loading" class="sidebar-empty" data-testid="categories-loading-text">
+            Загружаем категории…
+          </p>
+          <p v-else class="sidebar-empty" data-testid="categories-empty-text">
+            Категории появятся позже
+          </p>
         </div>
       </div>
     </div>

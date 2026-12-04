@@ -169,7 +169,12 @@ async function logout(): Promise<void> {
       <BreadcrumbsNav :trail="crumbs" />
 
       <section class="profile-hero">
-        <div v-if="!auth.user" class="profile-loading" role="status">
+        <div
+          v-if="!auth.user"
+          class="profile-loading"
+          role="status"
+          data-testid="profile-loading-state"
+        >
           <span class="auth-spinner" aria-hidden="true"></span>
           <span>Загружаем профиль…</span>
         </div>
@@ -184,7 +189,7 @@ async function logout(): Promise<void> {
             @remove="removeAvatar"
           />
           <div class="profile-identity-copy">
-            <h1 class="profile-title" data-testid="profile-display-name">
+            <h1 class="profile-title" data-testid="profile-display-name-text">
               {{ auth.displayName }}
             </h1>
             <p v-if="showHandle" class="profile-handle">@{{ auth.user.username }}</p>
@@ -241,7 +246,7 @@ async function logout(): Promise<void> {
             </div>
           </header>
 
-          <div v-if="serverError" class="auth-alert" role="alert" data-testid="profile-error">
+          <div v-if="serverError" class="auth-alert" role="alert" data-testid="profile-error-text">
             <svg
               width="16"
               height="16"
@@ -348,7 +353,7 @@ async function logout(): Promise<void> {
                   <button
                     type="button"
                     class="profile-inline-action"
-                    data-testid="profile-add-name"
+                    data-testid="profile-add-name-button"
                     @click="startEditing('name')"
                   >
                     <svg
@@ -385,7 +390,7 @@ async function logout(): Promise<void> {
                   <button
                     type="button"
                     class="profile-inline-action"
-                    data-testid="profile-add-email"
+                    data-testid="profile-add-email-button"
                     @click="startEditing('email')"
                   >
                     <svg

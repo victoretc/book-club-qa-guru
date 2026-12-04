@@ -39,7 +39,7 @@ onUnmounted(() => {
     :class="{ 'is-done': done }"
     :hidden="hidden"
     aria-hidden="true"
-    data-testid="splash"
+    data-testid="splash-screen"
   >
     <span class="splash-spinner"></span>
   </div>

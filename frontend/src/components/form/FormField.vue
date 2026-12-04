@@ -25,7 +25,7 @@ defineProps<{
         :id="`${id}-error`"
         class="field-error"
         role="alert"
-        :data-testid="testid ? `${testid}-error` : undefined"
+        :data-testid="testid ? `${testid}-error-text` : undefined"
       >
         <svg
           width="14"
@@ -48,11 +48,16 @@ defineProps<{
         v-else-if="hint"
         :id="`${id}-hint`"
         class="field-hint"
-        :data-testid="testid ? `${testid}-hint` : undefined"
+        :data-testid="testid ? `${testid}-hint-text` : undefined"
       >
         {{ hint }}
       </p>
-      <p v-if="counter" class="field-counter" aria-hidden="true" data-testid="description-counter">
+      <p
+        v-if="counter"
+        class="field-counter"
+        aria-hidden="true"
+        :data-testid="testid ? `${testid}-counter-text` : undefined"
+      >
         {{ counter }}
       </p>
     </div>

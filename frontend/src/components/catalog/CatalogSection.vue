@@ -83,7 +83,7 @@ watch(search, () => holdCatalogHeight())
 
 // Пустой результат мог остаться выше экрана — подтягиваем картинку в кадр.
 watch(showNotFound, (shown) => {
-  if (shown) void nextTick(() => revealCatalogEmpty('catalog-empty'))
+  if (shown) void nextTick(() => revealCatalogEmpty('catalog-empty-state'))
 })
 
 function onSearch(): void {
@@ -129,7 +129,7 @@ watch(
     favoritesOnly.value &&
     visibleClubs.value.length === 0,
   (empty) => {
-    if (empty) void nextTick(() => revealCatalogEmpty('catalog-favorites-empty'))
+    if (empty) void nextTick(() => revealCatalogEmpty('catalog-favorites-empty-state'))
   },
 )
 
@@ -141,7 +141,7 @@ watch(
     participating.value &&
     visibleClubs.value.length === 0,
   (empty) => {
-    if (empty) void nextTick(() => revealCatalogEmpty('catalog-participating-empty'))
+    if (empty) void nextTick(() => revealCatalogEmpty('catalog-participating-empty-state'))
   },
 )
 
@@ -196,7 +196,7 @@ onMounted(() => {
             v-if="error && !loading"
             class="no-results fav-empty catalog-error"
             role="alert"
-            data-testid="catalog-error"
+            data-testid="catalog-error-state"
           >
             <p class="fav-empty-title">Не удалось загрузить клубы</p>
             <p class="fav-empty-text">{{ error }}</p>
@@ -229,7 +229,9 @@ onMounted(() => {
           <div
             v-else-if="(favoritesOnly || participating) && !loading"
             class="no-results fav-empty"
-            :data-testid="favoritesOnly ? 'catalog-favorites-empty' : 'catalog-participating-empty'"
+            :data-testid="
+              favoritesOnly ? 'catalog-favorites-empty-state' : 'catalog-participating-empty-state'
+            "
           >
             <template v-if="favoritesOnly">
               <p class="fav-empty-title">В избранном пока пусто</p>
@@ -243,7 +245,7 @@ onMounted(() => {
             </template>
           </div>
 
-          <div v-else-if="showNotFound" class="no-results" data-testid="catalog-empty">
+          <div v-else-if="showNotFound" class="no-results" data-testid="catalog-empty-state">
             <img
               src="/not-found.png"
               alt="Ничего не найдено"
@@ -263,7 +265,7 @@ onMounted(() => {
             :active-slug="activeSlug"
             :count="total"
           />
-          <div v-else class="sidebar-empty" data-testid="catalog-categories-empty">
+          <div v-else class="sidebar-empty" data-testid="catalog-categories-empty-text">
             Категории появятся позже
           </div>
 

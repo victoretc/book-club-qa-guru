@@ -108,7 +108,7 @@ function onChange(event: Event): void {
       @change="onChange"
     />
 
-    <p v-if="error" class="avatar-uploader-error" role="alert" data-testid="avatar-error">
+    <p v-if="error" class="avatar-uploader-error" role="alert" data-testid="avatar-error-text">
       {{ error }}
     </p>
   </div>

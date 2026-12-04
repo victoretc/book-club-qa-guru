@@ -192,7 +192,7 @@ onUnmounted(() => {
               :class="{ 'is-active': mode === 'login' }"
               role="tab"
               :aria-selected="mode === 'login' ? 'true' : 'false'"
-              data-testid="auth-modal-tab-login"
+              data-testid="auth-modal-login-tab-button"
               @click="changeMode('login')"
             >
               Вход
@@ -203,7 +203,7 @@ onUnmounted(() => {
               :class="{ 'is-active': mode === 'register' }"
               role="tab"
               :aria-selected="mode === 'register' ? 'true' : 'false'"
-              data-testid="auth-modal-tab-register"
+              data-testid="auth-modal-register-tab-button"
               @click="changeMode('register')"
             >
               Регистрация
