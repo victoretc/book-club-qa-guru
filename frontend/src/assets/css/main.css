@@ -3246,10 +3246,7 @@ button.header-nav-link {
 }
 
 .reviews-score-stars {
-  color: var(--color-brand);
-  font-size: 14px;
-  letter-spacing: 1.5px;
-  line-height: 1;
+  align-self: center;
 }
 
 /* Кнопка «Оставить отзыв» — 1-в-1 с пунктом шапки (.header-nav-link),
@@ -3307,13 +3304,6 @@ button.header-nav-link {
   align-items: center;
   gap: 10px;
   min-height: 36px;
-}
-
-.stars {
-  color: var(--color-brand);
-  font-size: 16px;
-  line-height: 1;
-  letter-spacing: 2px;
 }
 
 .pages-badge {

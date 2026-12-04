@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 
+import StarRating from '@/components/club/StarRating.vue'
 import UserAvatar from '@/components/profile/UserAvatar.vue'
 import type { Review } from '@/types/api'
-import { formatReviewDate, reviewerInitial, starsLabel } from '@/utils/review'
+import { formatReviewDate, reviewerInitial } from '@/utils/review'
 
 const props = defineProps<{
   review: Review
@@ -20,7 +21,6 @@ const textEl = useTemplateRef<HTMLElement>('reviewText')
 let resizeObserver: ResizeObserver | null = null
 
 const initial = computed(() => reviewerInitial(props.review.reviewer_name))
-const stars = computed(() => starsLabel(props.review.rating))
 const date = computed(() => formatReviewDate(props.review.created_at))
 const edited = computed(() => Boolean(props.review.updated_at))
 const textId = computed(() => `review-text-${props.review.id}`)
@@ -85,9 +85,7 @@ onUnmounted(() => resizeObserver?.disconnect())
       </div>
 
       <div class="review-meta">
-        <span class="stars" role="img" :aria-label="`Оценка ${review.rating} из 5`">
-          {{ stars }}
-        </span>
+        <StarRating :rating="review.rating" :label="`Оценка ${review.rating} из 5`" />
         <span class="pages-badge">
           <svg
             width="14"

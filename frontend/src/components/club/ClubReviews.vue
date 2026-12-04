@@ -3,13 +3,14 @@ import { computed, shallowRef } from 'vue'
 
 import ReviewCard from '@/components/club/ReviewCard.vue'
 import ReviewFormModal from '@/components/club/ReviewFormModal.vue'
+import StarRating from '@/components/club/StarRating.vue'
 import { useAuthModal } from '@/composables/useAuthModal'
 import { useClubReviews } from '@/composables/useClubReviews'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 import type { ReviewPayload } from '@/types/api'
 import { reviewsLabel } from '@/utils/plural'
-import { ratingLabel, reviewErrorMessage, starsLabel } from '@/utils/review'
+import { ratingLabel, reviewErrorMessage } from '@/utils/review'
 
 const props = defineProps<{
   slug: string
@@ -80,9 +81,7 @@ async function onDelete(): Promise<void> {
         <p v-if="reviews.length" class="reviews-score" data-testid="reviews-summary">
           <span class="reviews-score-value">{{ ratingLabel(averageRating) }}</span>
           <span class="visually-hidden">из 5</span>
-          <span class="reviews-score-stars" aria-hidden="true">{{
-            starsLabel(averageRating)
-          }}</span>
+          <StarRating class="reviews-score-stars" :rating="averageRating" :size="14" />
           <span class="reviews-score-count">{{ countLabel }}</span>
         </p>
       </div>

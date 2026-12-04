@@ -2,6 +2,7 @@
 import { computed, reactive, shallowRef, watch } from 'vue'
 
 import FormField from '@/components/form/FormField.vue'
+import StarIcon from '@/components/club/StarIcon.vue'
 import type { Review, ReviewPayload } from '@/types/api'
 import {
   createReviewForm,
@@ -86,7 +87,7 @@ function onSubmit(): void {
             :data-testid="`rating-star-${star}`"
             @click="setRating(star)"
           >
-            {{ star <= values.rating ? '★' : '☆' }}
+            <StarIcon :size="22" :filled="star <= values.rating" />
           </button>
         </div>
         <span class="rating-value">{{ values.rating }} из 5</span>
@@ -215,6 +216,9 @@ function onSubmit(): void {
 }
 
 .rating-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 36px;
   height: 36px;
   padding: 0;
@@ -222,8 +226,7 @@ function onSubmit(): void {
   border-radius: 8px;
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 24px;
-  line-height: 1;
+  line-height: 0;
   cursor: pointer;
   transition:
     color 0.15s ease,

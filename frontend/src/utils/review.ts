@@ -16,11 +16,6 @@ export function reviewerInitial(name: string): string {
   return name.trim().charAt(0).toUpperCase() || '?'
 }
 
-export function starsLabel(rating: number): string {
-  const filled = Math.min(5, Math.max(0, Math.round(rating)))
-  return `${'★'.repeat(filled)}${'☆'.repeat(5 - filled)}`
-}
-
 export function ratingLabel(rating: number): string {
   return rating.toFixed(1).replace('.', ',')
 }

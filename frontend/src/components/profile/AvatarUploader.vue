@@ -50,8 +50,8 @@ function onChange(event: Event): void {
           @click="openPicker"
         >
           <svg
-            width="14"
-            height="14"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -60,10 +60,8 @@ function onChange(event: Event): void {
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <path
-              d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"
-            />
-            <circle cx="12" cy="13" r="3" />
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
           </svg>
         </button>
 
@@ -78,8 +76,8 @@ function onChange(event: Event): void {
           @click="emit('remove')"
         >
           <svg
-            width="13"
-            height="13"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -88,11 +86,8 @@ function onChange(event: Event): void {
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <path d="M3 6h18" />
-            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-            <path d="m10 11 .5 6" />
-            <path d="m14 11-.5 6" />
-            <path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
+            <path d="M6 6l12 12" />
+            <path d="M18 6 6 18" />
           </svg>
         </button>
       </div>
@@ -143,10 +138,15 @@ function onChange(event: Event): void {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   padding: 0;
+  border: 1px solid transparent;
   border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 0.06),
+    0 2px 8px oklch(0 0 0 / 0.16);
   cursor: pointer;
   pointer-events: auto;
   transition:
@@ -158,29 +158,26 @@ function onChange(event: Event): void {
 .avatar-action--primary {
   right: -6px;
   bottom: -6px;
-  border: 2px solid var(--color-surface);
-  background: var(--color-ink);
-  color: #ffffff;
-  box-shadow: 0 1px 3px oklch(0 0 0 / 0.24);
+  color: var(--color-text);
 }
 
 .avatar-action--remove {
   top: -6px;
   right: -6px;
-  border: 2px solid var(--color-surface);
-  background: var(--color-surface);
-  color: #a33a34;
-  box-shadow: 0 1px 3px oklch(0 0 0 / 0.16);
+  color: var(--color-text-secondary);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .avatar-action--primary:hover:not(:disabled) {
-    background: #2e2e2e;
+    background:
+      linear-gradient(var(--color-brand-soft), var(--color-brand-soft)), var(--color-surface);
+    color: var(--color-brand);
   }
 
   .avatar-action--remove:hover:not(:disabled) {
-    background: #fdf1f0;
-    color: #8d2e29;
+    background:
+      linear-gradient(var(--color-error-soft), var(--color-error-soft)), var(--color-surface);
+    color: var(--color-error);
   }
 }
 
