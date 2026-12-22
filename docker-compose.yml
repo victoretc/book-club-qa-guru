@@ -4,8 +4,6 @@ x-database-url: &database-url postgresql+psycopg://bookclub:bookclub@db:5432/boo
 
 x-authentik-env: &authentik-env
   AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:-book-club-dev-authentik-secret-change-me}
-  # Внешний адрес, по которому браузер открывает authentik. Без него ссылки
-  # в письмах строятся от Host прокси (changeOrigin → localhost:9000).
   AUTHENTIK_WEB__BASE_URL: ${AUTHENTIK_WEB__BASE_URL:-http://localhost:9000}
   AUTHENTIK_POSTGRESQL__HOST: authentik-db
   AUTHENTIK_POSTGRESQL__NAME: authentik
@@ -99,10 +97,6 @@ services:
       - "8025:8025"
       - "1025:1025"
 
-  # S3-совместимое хранилище для фото профиля. RustFS выбран вместо MinIO:
-  # MinIO больше не публикует готовые Docker-образы community-версии.
-  # Порты 9100/9101, потому что 9000 занят authentik.
-  # Консоль: http://localhost:9101
   rustfs-permissions:
     image: alpine:3.22
     container_name: book-club-qa-guru-rustfs-permissions
@@ -148,6 +142,7 @@ services:
       context: ./backend
     environment:
       BOOK_CLUB_DATABASE_URL: *database-url
+      BOOK_CLUB_CORS_ORIGINS: ${BOOK_CLUB_CORS_ORIGINS:-["http://localhost:5173","http://127.0.0.1:5173","http://localhost:5174","http://127.0.0.1:5174"]}
       BOOK_CLUB_SEED_ON_STARTUP: "true"
       BOOK_CLUB_AUTHENTIK_URL: http://localhost:9000
       BOOK_CLUB_AUTHENTIK_INTERNAL_URL: http://authentik:9000
@@ -160,7 +155,6 @@ services:
       BOOK_CLUB_AUTH_SESSION_SECRET: ${BOOK_CLUB_AUTH_SESSION_SECRET:-book-club-dev-session-secret-change-me}
       BOOK_CLUB_AUTH_COOKIE_SECURE: ${BOOK_CLUB_AUTH_COOKIE_SECURE:-false}
       BOOK_CLUB_AUTH_LOGOUT_CALLBACK_URI: ${BOOK_CLUB_AUTH_LOGOUT_CALLBACK_URI:-http://localhost:8000/api/v1/auth/logout/callback}
-      # Внутри docker-сети RustFS доступен по имени сервиса.
       BOOK_CLUB_S3_ENDPOINT_URL: http://rustfs:9000
       BOOK_CLUB_S3_PUBLIC_URL: ${BOOK_CLUB_S3_PUBLIC_URL:-http://localhost:9100}
       BOOK_CLUB_S3_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-bookclub}
