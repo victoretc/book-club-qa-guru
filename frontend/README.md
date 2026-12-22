@@ -63,4 +63,4 @@ pnpm lint
 - Добавление клуба требует входа. После OIDC-редиректа приложение возвращает
   на исходную страницу и снова открывает форму добавления.
 - Бэкенд после входа редиректит на `BOOK_CLUB_AUTH_SUCCESS_REDIRECT` —
-  в docker-compose это `http://localhost:5173/`.
+  в docker-compose это `http://localhost/`.

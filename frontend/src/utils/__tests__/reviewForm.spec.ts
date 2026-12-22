@@ -57,6 +57,7 @@ describe('createReviewForm', () => {
       club_id: 2,
       user_id: 3,
       reviewer_name: 'Тестировщик',
+      reviewer_avatar_url: null,
       rating: 4,
       read_pages: 120,
       text: 'Хорошая книга',

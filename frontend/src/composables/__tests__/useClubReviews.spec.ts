@@ -39,6 +39,7 @@ function review(overrides: Partial<Review> = {}): Review {
     club_id: 1,
     user_id: 1,
     reviewer_name: 'Тестировщик',
+    reviewer_avatar_url: null,
     rating: 5,
     read_pages: 320,
     text: 'Сильная книга',
